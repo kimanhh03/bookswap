@@ -23,3 +23,11 @@
 - **What I checked:** red → green in two commits; `git diff` of the implementation commit has no changes under `tests/`; no special-cased test data.
 - **What was wrong / what I changed:** one of *my* tests was weak (404 passed before the route existed). A new edge-case test exposed the LIKE `%` bug from Session 3 – the agent's search code looked safe (bound parameters) but still treated `%` as a wildcard.
 - **What I learned:** a test that is green before the code exists is not testing the code.
+
+### Session 5 – Automations + US-05
+- **Goal:** `/test-and-fix` command, `code-reviewer` subagent, Playwright MCP; US-05 with them.
+- **Key prompt(s):** "Use the code-reviewer subagent on my branch."
+- **What the agent did:** reviewed `feat/us-05-answer-requests`: 1 MED (read-then-write race on accept), 1 LOW (missing assert).
+- **What I checked:** that the MED finding is real – on PostgreSQL (READ COMMITTED) two transactions can both read `available` before either writes; the conditional `UPDATE … WHERE status='available'` makes only one succeed.
+- **What was wrong / what I changed:** my first version of the tests depended on US-05's accept endpoint inside US-04 tests (Session 4) – I learned to keep story tests independent.
+- **What I learned:** a reviewer with no Edit tool is a safe default – it can only talk.
