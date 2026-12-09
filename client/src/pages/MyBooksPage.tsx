@@ -28,8 +28,13 @@ export function MyBooksPage() {
 
   async function remove(book: Book) {
     if (!confirm(`Delete "${book.title}"?`)) return;
-    await api.deleteBook(book.id);
-    await refresh();
+    try {
+      setError(null);
+      await api.deleteBook(book.id);
+      await refresh();
+    } catch (err) {
+      setError((err as Error).message); // e.g. 409 "This book is lent – …"
+    }
   }
 
   return (
