@@ -10,7 +10,8 @@
     "dev": "concurrently -n server,client -c blue,green \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w server && npm run build -w client",
     "test": "npm test -w server && npm test -w client",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lint": "tsc -p server --noEmit && tsc -b client"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

@@ -89,6 +89,9 @@ describe("POST /api/books/:id/requests (US-04)", () => {
       .set("Authorization", `Bearer ${borrower.token}`)
       .send({ message: "hi" });
     expect(res.status).toBe(404);
+    // Weak-test fix: without this line the test also passed BEFORE the route existed
+    // (Express' default 404). Now it checks our own rule.
+    expect(res.body.error).toBe("Book not found");
   });
 
   it("requires sign-in (401)", async () => {

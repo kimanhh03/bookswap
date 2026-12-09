@@ -19,6 +19,7 @@ npm install                 # install all workspaces (run at repo root)
 npm run dev                 # client (5173) + server (3000)
 npm run migrate -w server   # apply DB migrations (also run automatically at server start)
 npm run build               # build server + client
+npm run lint                # type-check server + client
 npm test                    # unit + API tests (Vitest, Supertest) – server then client
 npm run test:e2e            # Playwright E2E; starts both servers with a fresh e2e.db
 ```
@@ -45,5 +46,6 @@ Locally without the Playwright Chromium download: `PW_CHROME_CHANNEL=chrome npm 
 - Never commit directly to `main`; never `git push --force`.
 - Never read, print or commit `.env` files or secrets.
 - If something is unclear in the PRD, ask instead of guessing.
+- Never change tests to make them pass without asking. If a test looks wrong, stop and explain (Session 4).
 - Do not leave unused functions behind after replacing them (learned in Session 3).
 - SQLite timestamps are UTC without a zone: always convert with `parseDbDate()` (learned in Session 3).

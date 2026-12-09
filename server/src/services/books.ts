@@ -68,12 +68,13 @@ export function bookService(db: Knex) {
       if (!opts.includeLent) query.where("books.status", "available");
       const q = opts.q?.trim().toLowerCase();
       if (q) {
-        const like = `%${q}%`;
+        // Escape LIKE wildcards so "%" or "_" typed by the user match literally.
+        const like = `%${q.replace(/[\\%_]/g, (c) => "\\" + c)}%`;
         query.where((w) =>
           w
-            .whereRaw("lower(books.title) like ?", [like])
-            .orWhereRaw("lower(books.author) like ?", [like])
-            .orWhereRaw("lower(books.course_code) like ?", [like]),
+            .whereRaw("lower(books.title) like ? escape '\\'", [like])
+            .orWhereRaw("lower(books.author) like ? escape '\\'", [like])
+            .orWhereRaw("lower(books.course_code) like ? escape '\\'", [like]),
         );
       }
       const rows = await query;
