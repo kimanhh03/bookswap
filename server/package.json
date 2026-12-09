@@ -7,7 +7,9 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "migrate": "tsx src/db/migrate-cli.ts"
+    "migrate": "tsx src/db/migrate-cli.ts",
+    "test": "vitest run",
+    "start:e2e": "node -e \"require('node:fs').rmSync('e2e.db',{force:true})\" && cross-env DATABASE_URL=file:./e2e.db tsx src/index.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -25,7 +27,11 @@
     "@types/express": "^5.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.10.2",
+    "@types/supertest": "^7.2.1",
+    "cross-env": "^10.1.0",
+    "supertest": "^7.3.2",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^3.2.7"
   }
 }
