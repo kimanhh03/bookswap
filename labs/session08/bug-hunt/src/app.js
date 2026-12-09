@@ -23,7 +23,7 @@ app.get("/api/tasks", (req, res) => {
     result = result.filter((t) => t.done == Boolean(req.query.done));
   }
 
-  const start = page * limit;
+  const start = (page - 1) * limit; // pages are 1-based
   res.json({ total: result.length, items: result.slice(start, start + limit) });
 });
 
