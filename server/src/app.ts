@@ -3,7 +3,7 @@ import cors from "cors";
 import { Knex } from "knex";
 import { booksRouter } from "./routes/books.js";
 import { authRouter } from "./routes/auth.js";
-import { bookRequestsRouter } from "./routes/requests.js";
+import { bookRequestsRouter, requestsRouter } from "./routes/requests.js";
 
 export function createApp(db: Knex) {
   const app = express();
@@ -13,6 +13,7 @@ export function createApp(db: Knex) {
   app.use("/api/auth", authRouter(db));
   app.use("/api/books/:bookId/requests", bookRequestsRouter(db));
   app.use("/api/books", booksRouter(db));
+  app.use("/api/requests", requestsRouter(db));
 
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
     console.error(err);
