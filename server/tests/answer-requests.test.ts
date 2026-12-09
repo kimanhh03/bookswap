@@ -70,6 +70,7 @@ describe("Owner answers borrow requests (US-05)", () => {
     const id = await ask(minh.token);
     const returnPending = await act(id, "return", owner.token);
     expect(returnPending.status).toBe(409);
+    expect(returnPending.body.error).toBe("Request is not accepted");
 
     await act(id, "decline", owner.token);
     const acceptDeclined = await act(id, "accept", owner.token);

@@ -89,13 +89,14 @@ export function requestService(db: Knex) {
         }
 
         if (action === "accept") {
-          if (book.status !== "available") throw new RequestRuleError("Book is not available", 409);
+          // Conditional update: only one concurrent "accept" can flip the book from available to lent.
+          const flipped = await trx("books").where({ id: req.book_id, status: "available" }).update({ status: "lent" });
+          if (flipped !== 1) throw new RequestRuleError("Book is not available", 409);
           await trx("borrow_requests").where({ id: requestId }).update({ status: "accepted" });
           await trx("borrow_requests")
             .where({ book_id: req.book_id, status: "pending" })
             .whereNot({ id: requestId })
             .update({ status: "declined" });
-          await trx("books").where({ id: req.book_id }).update({ status: "lent" });
         } else if (action === "decline") {
           await trx("borrow_requests").where({ id: requestId }).update({ status: "declined" });
         } else {
