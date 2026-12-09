@@ -41,3 +41,5 @@ npm run build               # build server + client
 - Never commit directly to `main`; never `git push --force`.
 - Never read, print or commit `.env` files or secrets.
 - If something is unclear in the PRD, ask instead of guessing.
+- Do not leave unused functions behind after replacing them (learned in Session 3).
+- SQLite timestamps are UTC without a zone: always convert with `parseDbDate()` (learned in Session 3).
