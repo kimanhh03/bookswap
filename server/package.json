@@ -9,7 +9,8 @@
     "start": "node dist/index.js",
     "migrate": "tsx src/db/migrate-cli.ts",
     "test": "vitest run",
-    "start:e2e": "node -e \"require('node:fs').rmSync('e2e.db',{force:true})\" && cross-env DATABASE_URL=file:./e2e.db tsx src/index.ts"
+    "start:e2e": "node -e \"require('node:fs').rmSync('e2e.db',{force:true})\" && cross-env DATABASE_URL=file:./e2e.db tsx src/index.ts",
+    "migrate:prod": "node dist/db/migrate-cli.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -21,6 +22,9 @@
     "helmet": "^8.3.1",
     "jsonwebtoken": "^9.0.3",
     "knex": "^3.1.0",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -35,5 +39,8 @@
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

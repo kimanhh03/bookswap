@@ -58,9 +58,13 @@ export class ApiError extends Error {
   }
 }
 
+// Production: the API runs on another host (Render), set at build time on Vercel.
+// Local dev: empty → same origin, Vite proxies /api to localhost:3000.
+const API_BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = tokenStore.get();
-  const res = await fetch(`/api${path}`, {
+  const res = await fetch(`${API_BASE}/api${path}`, {
     ...init,
     headers: {
       "Content-Type": "application/json",
