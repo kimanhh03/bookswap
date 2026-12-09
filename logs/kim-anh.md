@@ -15,3 +15,11 @@
 - **What I checked:** 3 criteria by hand; the SQL uses `?` placeholders, not string concatenation.
 - **What was wrong / what I changed:** the old unused `list()` was left in the service → removed.
 - **What I learned:** read the diff for what is *left behind*, not only what is added.
+
+### Session 4 – Test setup, US-04 test-first, CI
+- **Goal:** Vitest/Supertest/Playwright, US-04 built from failing tests, CI on every PR.
+- **Key prompt(s):** "Implement US-04 so that the tests in server/tests/borrow-requests.test.ts pass. You must NOT modify the test files. If you think a test is wrong, stop and tell me why."
+- **What the agent did:** migration `004_create_borrow_requests`, `services/requests.ts`, router; then the Request UI.
+- **What I checked:** red → green in two commits; `git diff` of the implementation commit has no changes under `tests/`; no special-cased test data.
+- **What was wrong / what I changed:** one of *my* tests was weak (404 passed before the route existed). A new edge-case test exposed the LIKE `%` bug from Session 3 – the agent's search code looked safe (bound parameters) but still treated `%` as a wildcard.
+- **What I learned:** a test that is green before the code exists is not testing the code.
