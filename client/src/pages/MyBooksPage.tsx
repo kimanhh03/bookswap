@@ -33,10 +33,12 @@ export function MyBooksPage() {
   }
 
   return (
+    <>
+    <h1>My books</h1>
     <div className="layout">
       <BookForm editing={editing} onSubmit={save} onCancel={() => setEditing(null)} />
-      <section>
-        <h2>My books</h2>
+      <section aria-labelledby="my-list-heading">
+        <h2 id="my-list-heading">Listed books ({books.length})</h2>
         {error && <p role="alert" className="error">{error}</p>}
         {books.length === 0 && <p>You have not listed any books yet.</p>}
         <ul className="book-list">
@@ -49,13 +51,14 @@ export function MyBooksPage() {
                 </small>
               </div>
               <div className="row">
-                <button onClick={() => setEditing(b)}>Edit</button>
-                <button onClick={() => remove(b)}>Delete</button>
+                <button onClick={() => setEditing(b)} aria-label={`Edit ${b.title}`}>Edit</button>
+                <button onClick={() => remove(b)} aria-label={`Delete ${b.title}`}>Delete</button>
               </div>
             </li>
           ))}
         </ul>
       </section>
     </div>
+    </>
   );
 }

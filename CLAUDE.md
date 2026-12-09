@@ -21,7 +21,7 @@ npm run migrate -w server   # apply DB migrations (also run automatically at ser
 npm run build               # build server + client
 npm run lint                # type-check server + client
 npm test                    # unit + API tests (Vitest, Supertest) – server then client
-npm run test:e2e            # Playwright E2E; starts both servers with a fresh e2e.db
+npm run test:e2e            # Playwright E2E (main flow + axe accessibility audit); fresh e2e.db
 ```
 Locally without the Playwright Chromium download: `PW_CHROME_CHANNEL=chrome npm run test:e2e`.
 
@@ -38,6 +38,7 @@ Locally without the Playwright Chromium download: `PW_CHROME_CHANNEL=chrome npm 
 - TypeScript strict; no `any` unless explained in a comment.
 - DB columns are snake_case; API JSON is camelCase. Convert in the service (`toBook`).
 - Validate every request body with zod in the route. Errors: `{ "error": "<message>" }` + correct status.
+- UI: use only the tokens in `client/src/styles/tokens.css` for colours, font sizes and spacing. Every input has a `<label>`; buttons with the same text in a list get an `aria-label` naming the item.
 - Files: kebab-case or the resource name (`books.ts`); React components PascalCase.
 
 ## Workflow rules for the agent

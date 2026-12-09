@@ -42,6 +42,7 @@ export function RequestsPage() {
 
   return (
     <div className="stack-lg">
+      <h1>Requests</h1>
       {error && <p role="alert" className="error">{error}</p>}
       <section aria-labelledby="incoming-heading">
         <h2 id="incoming-heading">Requests for my books</h2>

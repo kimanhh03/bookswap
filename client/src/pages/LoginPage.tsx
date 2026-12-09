@@ -24,7 +24,7 @@ export function LoginPage() {
 
   return (
     <form onSubmit={submit} noValidate className="card narrow">
-      <h2>{mode === "login" ? "Sign in" : "Create an account"}</h2>
+      <h1>{mode === "login" ? "Sign in" : "Create an account"}</h1>
       <label>
         Email
         <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />

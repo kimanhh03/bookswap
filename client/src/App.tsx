@@ -16,6 +16,7 @@ function Header() {
   const { user, signOut } = useAuth();
   return (
     <header className="header">
+      <a href="#main" className="skip-link">Skip to content</a>
       <Link to="/" className="brand">BookSwap</Link>
       <nav>
         {user ? (
@@ -38,7 +39,7 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Header />
-        <main>
+        <main id="main">
           <Routes>
             <Route path="/" element={<BrowsePage />} />
             <Route path="/login" element={<LoginPage />} />
