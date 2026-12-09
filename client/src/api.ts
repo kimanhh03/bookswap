@@ -70,7 +70,8 @@ export const api = {
     request<AuthResponse>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
   me: () => request<{ user: User }>("/auth/me"),
 
-  listBooks: () => request<Book[]>("/books"),
+  searchBooks: (q: string, includeLent: boolean) =>
+    request<Book[]>(`/books?${new URLSearchParams({ q, includeLent: String(includeLent) })}`),
   myBooks: () => request<Book[]>("/books/mine"),
   createBook: (input: BookInput) => request<Book>("/books", { method: "POST", body: JSON.stringify(input) }),
   updateBook: (id: number, input: BookInput) =>

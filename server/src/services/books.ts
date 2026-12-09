@@ -62,8 +62,21 @@ export function bookService(db: Knex) {
       .select("books.*", "users.name as owner_name");
 
   return {
-    async list(): Promise<Book[]> {
-      const rows = await withOwner().orderBy("books.id", "desc");
+    /** Search by title, author or course code (case-insensitive). Lent books only when includeLent. */
+    async search(opts: { q?: string; includeLent?: boolean } = {}): Promise<Book[]> {
+      const query = withOwner().orderBy("books.id", "desc").limit(100);
+      if (!opts.includeLent) query.where("books.status", "available");
+      const q = opts.q?.trim().toLowerCase();
+      if (q) {
+        const like = `%${q}%`;
+        query.where((w) =>
+          w
+            .whereRaw("lower(books.title) like ?", [like])
+            .orWhereRaw("lower(books.author) like ?", [like])
+            .orWhereRaw("lower(books.course_code) like ?", [like]),
+        );
+      }
+      const rows = await query;
       return rows.map(toBook);
     },
     async listByOwner(ownerId: number): Promise<Book[]> {

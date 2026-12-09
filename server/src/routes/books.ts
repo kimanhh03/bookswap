@@ -15,8 +15,15 @@ export function booksRouter(db: Knex): Router {
   const router = Router();
   const books = bookService(db);
 
-  router.get("/", async (_req, res) => {
-    res.json(await books.list());
+  const searchSchema = z.object({
+    q: z.string().max(100).optional(),
+    includeLent: z.enum(["true", "false"]).optional(),
+  });
+
+  router.get("/", async (req, res) => {
+    const parsed = searchSchema.safeParse(req.query);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid search" });
+    res.json(await books.search({ q: parsed.data.q, includeLent: parsed.data.includeLent === "true" }));
   });
 
   router.get("/mine", requireAuth, async (req, res) => {
