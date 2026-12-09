@@ -1,1 +1,1 @@
-{"root":["./src/App.tsx","./src/api.ts","./src/main.tsx","./src/components/BookForm.tsx","./src/pages/BooksPage.tsx"],"version":"5.9.3"}
+{"root":["./src/App.tsx","./src/api.ts","./src/auth-context.tsx","./src/main.tsx","./src/components/BookForm.tsx","./src/pages/LoginPage.tsx","./src/pages/MyBooksPage.tsx"],"version":"5.9.3"}

@@ -7,6 +7,8 @@ export interface Book {
   courseCode: string | null;
   condition: Condition;
   status: "available" | "lent";
+  ownerId: number | null;
+  ownerName: string | null;
   createdAt: string;
 }
 
@@ -17,19 +19,59 @@ export interface BookInput {
   condition: Condition;
 }
 
+export interface User {
+  id: number;
+  email: string;
+  name: string;
+}
+
+const TOKEN_KEY = "bookswap.token";
+
+export const tokenStore = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (t: string) => localStorage.setItem(TOKEN_KEY, t),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+};
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+  ) {
+    super(message);
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = tokenStore.get();
   const res = await fetch(`/api${path}`, {
     ...init,
-    headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(init?.headers ?? {}),
+    },
   });
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? `Request failed (${res.status})`);
+  if (!res.ok) throw new ApiError(body.error ?? `Request failed (${res.status})`, res.status);
   return body as T;
 }
 
+interface AuthResponse {
+  user: User;
+  token: string;
+}
+
 export const api = {
+  signup: (email: string, name: string, password: string) =>
+    request<AuthResponse>("/auth/signup", { method: "POST", body: JSON.stringify({ email, name, password }) }),
+  login: (email: string, password: string) =>
+    request<AuthResponse>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+  me: () => request<{ user: User }>("/auth/me"),
+
   listBooks: () => request<Book[]>("/books"),
+  myBooks: () => request<Book[]>("/books/mine"),
   createBook: (input: BookInput) => request<Book>("/books", { method: "POST", body: JSON.stringify(input) }),
   updateBook: (id: number, input: BookInput) =>
     request<Book>(`/books/${id}`, { method: "PUT", body: JSON.stringify(input) }),
