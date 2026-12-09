@@ -56,7 +56,7 @@ button.link.light { color: #fff; }
 .result-count { margin: 0 0 var(--space-3); }
 .book-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--space-4); }
 .book-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
-.book-card h3 { font-size: var(--font-body); margin: 0; }
+.book-card .card-title { font-size: var(--font-body); margin: 0; }
 .book-card .meta { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
 .book-card .actions { margin-top: auto; padding-top: var(--space-2); }
 .chip { font-size: var(--font-small); font-weight: 700; padding: 2px var(--space-2); border-radius: 999px; border: 2px solid var(--color-accent); color: var(--color-text); }
