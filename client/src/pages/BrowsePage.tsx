@@ -67,7 +67,7 @@ export function BrowsePage() {
               {b.courseCode && <span className="chip">{b.courseCode}</span>}
               <span className={`badge ${b.status}`}>{b.status}</span>
             </div>
-            <h3>{b.title}</h3>
+            <h2 className="card-title">{b.title}</h2>
             <small>
               {b.author ? `${b.author} · ` : ""}
               {CONDITION_LABEL[b.condition]} · lent by {b.ownerName ?? "?"}
