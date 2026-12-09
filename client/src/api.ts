@@ -25,6 +25,17 @@ export interface User {
   name: string;
 }
 
+export type RequestStatus = "pending" | "accepted" | "declined" | "returned";
+
+export interface BorrowRequest {
+  id: number;
+  bookId: number;
+  requesterId: number;
+  message: string;
+  status: RequestStatus;
+  createdAt: string;
+}
+
 const TOKEN_KEY = "bookswap.token";
 
 export const tokenStore = {
@@ -77,4 +88,7 @@ export const api = {
   updateBook: (id: number, input: BookInput) =>
     request<Book>(`/books/${id}`, { method: "PUT", body: JSON.stringify(input) }),
   deleteBook: (id: number) => request<void>(`/books/${id}`, { method: "DELETE" }),
+
+  requestBook: (bookId: number, message: string) =>
+    request<BorrowRequest>(`/books/${bookId}/requests`, { method: "POST", body: JSON.stringify({ message }) }),
 };
