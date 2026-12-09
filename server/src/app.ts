@@ -1,0 +1,19 @@
+import express, { NextFunction, Request, Response } from "express";
+import cors from "cors";
+import { Knex } from "knex";
+import { booksRouter } from "./routes/books.js";
+
+export function createApp(db: Knex) {
+  const app = express();
+  app.use(cors());
+  app.use(express.json());
+
+  app.use("/api/books", booksRouter(db));
+
+  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    console.error(err);
+    res.status(500).json({ error: err.message, stack: err.stack });
+  });
+
+  return app;
+}
