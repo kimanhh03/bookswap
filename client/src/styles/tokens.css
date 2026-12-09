@@ -1,0 +1,34 @@
+/* BookSwap mini design system. Use ONLY these tokens for colours, type and spacing. */
+:root {
+  /* colours */
+  --color-primary: #1f4e79;        /* header, primary buttons, links */
+  --color-primary-hover: #163a5a;
+  --color-accent: #e07a1f;         /* course-code chip, focus ring */
+  --color-text: #1f2328;
+  --color-text-muted: #57606a;     /* 6.4:1 on white */
+  --color-bg: #f6f7f9;
+  --color-surface: #ffffff;
+  --color-border: #d0d7de;
+  --color-success-bg: #e3f1e6;  --color-success: #1b5e20;
+  --color-warning-bg: #fff4e0;  --color-warning: #7a4b00;
+  --color-danger-bg: #fdecea;   --color-danger: #8a1c1c;
+  --color-neutral-bg: #eaeef2;  --color-neutral: #424a53;
+
+  /* type: 2 heading sizes + 1 body size (+ small) */
+  --font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-h1: 1.5rem;
+  --font-h2: 1.25rem;
+  --font-body: 1rem;
+  --font-small: 0.875rem;
+
+  /* spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius: 8px;
+  --tap: 44px; /* minimum touch target */
+}

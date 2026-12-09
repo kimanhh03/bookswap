@@ -40,7 +40,7 @@ export function BookForm({ editing, onSubmit, onCancel }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="book-form">
+    <form onSubmit={handleSubmit} noValidate className="book-form card">
       <h2>{editing ? "Edit book" : "Add a book"}</h2>
       <label>
         Title
