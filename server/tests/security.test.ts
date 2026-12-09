@@ -31,3 +31,35 @@ describe("Fix 2 – no hard-coded JWT secret", () => {
     expect(dev.length).toBeGreaterThanOrEqual(32);
   });
 });
+
+describe("Fix 4 – CORS only for our frontend + security headers", () => {
+  it("does not send Access-Control-Allow-Origin to an unknown origin", async () => {
+    const { app } = await makeTestApp();
+    const res = await request(app).get("/api/books").set("Origin", "https://evil.example");
+    expect(res.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+
+  it("allows the configured frontend origin", async () => {
+    const { app } = await makeTestApp({ corsOrigins: ["https://bookswap.example"] });
+    const res = await request(app).get("/api/books").set("Origin", "https://bookswap.example");
+    expect(res.headers["access-control-allow-origin"]).toBe("https://bookswap.example");
+  });
+
+  it("sends basic security headers and hides X-Powered-By", async () => {
+    const { app } = await makeTestApp();
+    const res = await request(app).get("/api/books");
+    expect(res.headers["x-content-type-options"]).toBe("nosniff");
+    expect(res.headers["x-powered-by"]).toBeUndefined();
+  });
+});
+
+describe("Fix 5 – sign-in brute force is rate limited", () => {
+  it("returns 429 after 10 failed sign-ins from the same client within 15 minutes", async () => {
+    const { app } = await makeTestApp();
+    const attempt = () => request(app).post("/api/auth/login").send({ email: "x@example.com", password: "guess-guess" });
+    for (let i = 0; i < 10; i++) expect((await attempt()).status).toBe(401);
+    const blocked = await attempt();
+    expect(blocked.status).toBe(429);
+    expect(blocked.body.error).toMatch(/too many/i);
+  });
+});
