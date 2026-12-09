@@ -2,12 +2,14 @@ import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import { Knex } from "knex";
 import { booksRouter } from "./routes/books.js";
+import { authRouter } from "./routes/auth.js";
 
 export function createApp(db: Knex) {
   const app = express();
   app.use(cors());
   app.use(express.json());
 
+  app.use("/api/auth", authRouter(db));
   app.use("/api/books", booksRouter(db));
 
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
