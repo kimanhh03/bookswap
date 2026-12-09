@@ -1,7 +1,9 @@
 import jwt from "jsonwebtoken";
 import { NextFunction, Request, Response } from "express";
+import { resolveJwtSecret } from "./config.js";
 
-const SECRET = process.env.JWT_SECRET || "dev-secret";
+// Resolved once at startup; throws in production when JWT_SECRET is missing or weak.
+const SECRET = resolveJwtSecret();
 
 export interface AuthUser {
   id: number;
