@@ -47,3 +47,11 @@
 - **What I checked:** re-ran `npm audit` (0), all unit/API/E2E tests after the zod 4 and react-router 7 upgrades; confirmed the server really refuses to start with `NODE_ENV=production` and no `JWT_SECRET`.
 - **What was wrong / what I changed:** `--config auto` could not reach semgrep.dev → ran the open rules locally; 42 of 44 Semgrep hits were an i18n rule, not security. The first vitest upgrade silently stayed on 3.2.7 (peer-dependency conflict) – `npm audit` still red told me.
 - **What I learned:** the most dangerous bug (`"dev-secret"`) was one innocent-looking `||` – no scanner flagged it; reading the code did.
+
+### Session 8 – AI review + bug hunt
+- **Goal:** compare AI and human review; find 5 seeded bugs with the reproduce → fix → regression method.
+- **Key prompt(s):** "Bug: <symptom>. Steps to reproduce: <steps>. Expected: <x>. Actual: <y>. First write a failing test that reproduces this. Do not fix anything yet."
+- **What the agent did:** 5 red tests in one commit, then 5 one-line-ish fixes; AI review of the US-05 PR (7 comments).
+- **What I checked:** each test was red for the reported reason (not for a typo in the test); after each fix only that test turned green.
+- **What was wrong / what I changed:** AI review comment about auto-declining other requests is a PRD rule, not a bug → not changed.
+- **What I learned:** `Boolean("false")` is `true` – query strings are always strings.
