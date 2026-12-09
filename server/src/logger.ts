@@ -24,4 +24,8 @@ export const httpLogger = pinoHttp({
   },
   customLogLevel: (_req, res, err) => (err || res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info"),
   autoLogging: { ignore: (req) => req.url === "/health" },
+  // The error handler already logs the real error with its stack; do not add pino-http's
+  // generic "failed with status code 500" error object to the request line.
+  customErrorMessage: (_req, res) => `request failed with status ${res.statusCode}`,
+  customErrorObject: (_req, _res, _err, val) => ({ ...val, err: undefined }),
 });
