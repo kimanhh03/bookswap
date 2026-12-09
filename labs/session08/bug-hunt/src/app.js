@@ -53,6 +53,7 @@ app.delete("/api/tasks/:id", (req, res) => {
   if (!req.userId) return res.status(401).json({ error: "Sign in first" });
   const idx = tasks.findIndex((t) => t.id === Number(req.params.id));
   if (idx === -1) return res.status(404).json({ error: "Not found" });
+  if (tasks[idx].ownerId !== req.userId) return res.status(403).json({ error: "Forbidden" });
   tasks.splice(idx, 1);
   res.status(204).end();
 });
