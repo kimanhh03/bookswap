@@ -27,3 +27,7 @@ label.inline { flex-direction: row; align-items: center; }
 .between { justify-content: space-between; align-items: center; }
 .request-form { display: flex; flex-direction: column; gap: 4px; }
 textarea { font: inherit; }
+.stack-lg { display: flex; flex-direction: column; gap: 24px; }
+.badge.pending { background: #fff4e0; color: #7a4b00; }
+.badge.declined, .badge.returned { background: #eee; color: #444; }
+.badge.accepted { background: #e3f1e6; color: #1b5e20; }
