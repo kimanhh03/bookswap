@@ -5,6 +5,8 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.ts"],
     passWithNoTests: true,
+    // One shared PostgreSQL database cannot be reset by several files at once.
+    fileParallelism: !process.env.TEST_DATABASE_URL,
     env: { JWT_SECRET: "test-secret-not-used-in-production" },
   },
 });

@@ -1,0 +1,24 @@
+# Render Blueprint – backend API. Secrets are set in the Render dashboard (sync: false), never here.
+services:
+  - type: web
+    name: bookswap-api
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci && npm run build -w server
+    startCommand: npm run start -w server   # runs migrations on boot, then listens on $PORT
+    healthCheckPath: /health
+    autoDeploy: true                         # merging to main deploys
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL                    # Neon connection string with ?sslmode=require
+        sync: false
+      - key: JWT_SECRET                      # >= 32 random characters
+        sync: false
+      - key: CORS_ORIGIN                     # https://<your-app>.vercel.app
+        sync: false

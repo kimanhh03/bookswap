@@ -3,9 +3,18 @@ import { AppOptions, createApp } from "../src/app.js";
 import { createDb } from "../src/db/knex.js";
 import { migrateLatest } from "../src/db/migrations.js";
 
-/** A fresh app with its own in-memory SQLite database (never touches dev.db). */
+/**
+ * A fresh app with its own empty database (never touches dev.db).
+ * Default: in-memory SQLite. With TEST_DATABASE_URL=postgres://… the same tests run on PostgreSQL
+ * (the public schema is dropped and re-created for every test – use a throw-away database!).
+ */
 export async function makeTestApp(options: AppOptions = { corsOrigins: [] }) {
-  const db = createDb(":memory:");
+  const url = process.env.TEST_DATABASE_URL;
+  const db = createDb(url ?? ":memory:");
+  if (url) {
+    await db.raw("drop schema if exists public cascade");
+    await db.raw("create schema public");
+  }
   await migrateLatest(db);
   const app = createApp(db, options);
   return { app, db };
