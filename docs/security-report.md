@@ -7,7 +7,7 @@ Branch: `sec/scan-and-fix` · Date: 2026-12-09
 |------|---------|-----------|-------------|
 | Semgrep 1.188 | `semgrep scan --config <semgrep-rules: javascript, typescript, generic/secrets> --exclude labs` ¹ | 44 | 0 |
 | npm audit | `npm audit --workspaces` | 6 packages (2 critical, 2 high, 2 moderate) | 6 (3 root causes) |
-| Agent review + manual 5-point check | security-review prompt from the lab | 7 | 7 (1 postponed) |
+| Agent review + manual 5-point check | security-review prompt from the lab | 6 | 5 (+1 checked, not an issue) |
 
 ¹ `--config auto` needs semgrep.dev, which our network proxy blocks; we ran the open `semgrep/semgrep-rules` repository locally instead. CI runs `--config auto` on GitHub.
 

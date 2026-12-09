@@ -39,3 +39,11 @@
 - **What I checked:** Lighthouse myself – 98, one failing audit (heading-order) that axe's WCAG tags did not report → fixed → 100.
 - **What was wrong / what I changed:** the first card markup used `<h3>` under the page `<h1>`; tools disagree, so I run both axe and Lighthouse.
 - **What I learned:** "no axe violations" ≠ "Lighthouse 100" – different rule sets.
+
+### Session 7 – Security scan and fixes
+- **Goal:** scan, triage, fix ≥ 3 issues at the root cause with tests.
+- **Key prompt(s):** the lab's security-review prompt ("…injection, broken access control, password storage, XSS, secrets, CORS, validation, verbose errors… do not change any code yet"), then "Fix this issue: <finding>. Smallest change that removes the root cause. Add a test that would have caught it."
+- **What the agent did:** 5 fix commits, each with a red → green regression test; dependency upgrades.
+- **What I checked:** re-ran `npm audit` (0), all unit/API/E2E tests after the zod 4 and react-router 7 upgrades; confirmed the server really refuses to start with `NODE_ENV=production` and no `JWT_SECRET`.
+- **What was wrong / what I changed:** `--config auto` could not reach semgrep.dev → ran the open rules locally; 42 of 44 Semgrep hits were an i18n rule, not security. The first vitest upgrade silently stayed on 3.2.7 (peer-dependency conflict) – `npm audit` still red told me.
+- **What I learned:** the most dangerous bug (`"dev-secret"`) was one innocent-looking `||` – no scanner flagged it; reading the code did.
