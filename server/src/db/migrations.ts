@@ -25,6 +25,34 @@ export const migrations: Migration[] = [
       await knex.schema.dropTable("books");
     },
   },
+  {
+    name: "002_create_users",
+    async up(knex) {
+      await knex.schema.createTable("users", (t) => {
+        t.increments("id").primary();
+        t.string("email", 254).notNullable().unique();
+        t.string("name", 80).notNullable();
+        t.string("password_hash", 100).notNullable();
+        t.timestamp("created_at").notNullable().defaultTo(knex.fn.now());
+      });
+    },
+    async down(knex) {
+      await knex.schema.dropTable("users");
+    },
+  },
+  {
+    name: "003_books_owner",
+    async up(knex) {
+      await knex.schema.alterTable("books", (t) => {
+        t.integer("owner_id").references("id").inTable("users").onDelete("CASCADE");
+      });
+    },
+    async down(knex) {
+      await knex.schema.alterTable("books", (t) => {
+        t.dropColumn("owner_id");
+      });
+    },
+  },
 ];
 
 const source: Knex.MigrationSource<Migration> = {

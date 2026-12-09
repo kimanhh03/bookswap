@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { api, Book, BookInput } from "../api";
 import { BookForm } from "../components/BookForm";
 
-export function BooksPage() {
+export function MyBooksPage() {
   const [books, setBooks] = useState<Book[]>([]);
   const [editing, setEditing] = useState<Book | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function refresh() {
     try {
-      setBooks(await api.listBooks());
+      setBooks(await api.myBooks());
     } catch (err) {
       setError((err as Error).message);
     }
@@ -36,9 +36,9 @@ export function BooksPage() {
     <div className="layout">
       <BookForm editing={editing} onSubmit={save} onCancel={() => setEditing(null)} />
       <section>
-        <h2>Books</h2>
+        <h2>My books</h2>
         {error && <p role="alert" className="error">{error}</p>}
-        {books.length === 0 && <p>No books yet.</p>}
+        {books.length === 0 && <p>You have not listed any books yet.</p>}
         <ul className="book-list">
           {books.map((b) => (
             <li key={b.id}>

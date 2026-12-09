@@ -1,14 +1,48 @@
-import { BooksPage } from "./pages/BooksPage";
+import { ReactNode } from "react";
+import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider, useAuth } from "./auth-context";
+import { LoginPage } from "./pages/LoginPage";
+import { MyBooksPage } from "./pages/MyBooksPage";
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) return <p>Loading…</p>;
+  return user ? <>{children}</> : <Navigate to="/login" replace />;
+}
+
+function Header() {
+  const { user, signOut } = useAuth();
+  return (
+    <header className="header">
+      <Link to="/" className="brand">BookSwap</Link>
+      <nav>
+        {user ? (
+          <>
+            <Link to="/my-books">My books</Link>
+            <span className="who">{user.name}</span>
+            <button className="link light" onClick={signOut}>Sign out</button>
+          </>
+        ) : (
+          <Link to="/login">Sign in</Link>
+        )}
+      </nav>
+    </header>
+  );
+}
 
 export default function App() {
   return (
-    <>
-      <header className="header">
-        <h1>BookSwap</h1>
-      </header>
-      <main>
-        <BooksPage />
-      </main>
-    </>
+    <AuthProvider>
+      <BrowserRouter>
+        <Header />
+        <main>
+          <Routes>
+            <Route path="/" element={<Navigate to="/my-books" replace />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/my-books" element={<RequireAuth><MyBooksPage /></RequireAuth>} />
+          </Routes>
+        </main>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
