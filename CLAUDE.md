@@ -10,6 +10,7 @@ BookSwap – students lend and borrow used textbooks. Full spec: `docs/PRD.md`.
   Deviation from the recommended Prisma: Prisma's engine download is blocked on our network;
   Knex runs the same queries on SQLite and PostgreSQL. (Approved: _ask instructor_)
 - Validation: zod
+- Tests: Vitest + Supertest (`server/tests/`, in-memory SQLite via `makeTestApp()`), Vitest + Testing Library (`client/src/**/*.test.tsx`), Playwright (`/e2e`)
 - Repo: npm workspaces (`client`, `server`)
 
 ## Commands
@@ -18,7 +19,10 @@ npm install                 # install all workspaces (run at repo root)
 npm run dev                 # client (5173) + server (3000)
 npm run migrate -w server   # apply DB migrations (also run automatically at server start)
 npm run build               # build server + client
+npm test                    # unit + API tests (Vitest, Supertest) – server then client
+npm run test:e2e            # Playwright E2E; starts both servers with a fresh e2e.db
 ```
+Locally without the Playwright Chromium download: `PW_CHROME_CHANNEL=chrome npm run test:e2e`.
 
 ## Project structure
 - `server/src/app.ts` – `createApp(db)` builds the Express app (no `listen`)
