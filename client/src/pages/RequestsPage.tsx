@@ -15,6 +15,7 @@ export function RequestsPage() {
   const [incoming, setIncoming] = useState<BorrowRequest[]>([]);
   const [sent, setSent] = useState<BorrowRequest[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
 
   async function refresh() {
     try {
@@ -31,12 +32,16 @@ export function RequestsPage() {
   }, []);
 
   async function answer(id: number, action: RequestAction) {
+    if (busyId !== null) return; // ignore double clicks while a request is in flight
+    setBusyId(id);
     try {
       setError(null);
       await api.answerRequest(id, action);
       await refresh();
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setBusyId(null);
     }
   }
 
@@ -60,7 +65,7 @@ export function RequestsPage() {
               <div className="row">
                 <span className={`badge ${r.status}`}>{r.status}</span>
                 {ACTIONS[r.status].map((a) => (
-                  <button key={a.action} onClick={() => answer(r.id, a.action)} aria-label={`${a.label} ${r.requesterName}'s request for ${r.bookTitle}`}>
+                  <button key={a.action} disabled={busyId === r.id} onClick={() => answer(r.id, a.action)} aria-label={`${a.label} ${r.requesterName}'s request for ${r.bookTitle}`}>
                     {a.label}
                   </button>
                 ))}

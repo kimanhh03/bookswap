@@ -85,3 +85,17 @@ describe("Books API (US-01, US-03)", () => {
     expect(res.body.map((b: { title: string }) => b.title)).toEqual(["100% Java"]);
   });
 });
+
+describe("Review follow-up (Session 8)", () => {
+  it("does not let the owner delete a book that is currently lent (409)", async () => {
+    const { app, db } = await makeTestApp();
+    const owner = await signUp(app, "o@example.com", "Owner");
+    const res = await request(app).post("/api/books").set("Authorization", `Bearer ${owner.token}`).send({ title: "Lent book" });
+    await db("books").where({ id: res.body.id }).update({ status: "lent" });
+
+    const del = await request(app).delete(`/api/books/${res.body.id}`).set("Authorization", `Bearer ${owner.token}`);
+    expect(del.status).toBe(409);
+    expect(del.body.error).toBe("This book is lent – mark it returned before deleting it");
+    expect((await request(app).get(`/api/books/${res.body.id}`)).status).toBe(200);
+  });
+});
