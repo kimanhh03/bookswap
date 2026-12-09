@@ -1,51 +1,51 @@
-# Lab 02 notes – Context Is Everything (M1)
+# Ghi chú Lab 02 – Ngữ cảnh là tất cả (M1)
 
-## Part A – Agent as interviewer → PRD v1
-The agent's interview questions and the **draft** decisions used for PRD v1.
-_TODO (team): run the interview prompt together and confirm or change each decision – these drafts were written by Kim Anh with the agent, not yet agreed by the whole team._
+## Phần A – Agent đóng vai người phỏng vấn → PRD v1
+Các câu hỏi phỏng vấn của agent và quyết định **nháp** dùng cho PRD v1.
+_TODO (team): cả nhóm chạy prompt phỏng vấn cùng nhau và xác nhận hoặc sửa từng quyết định – bản nháp này do Kim Anh viết cùng agent. (Làm một mình: tự xác nhận là đủ.)_
 
-| # | Agent's question | Draft decision |
+| # | Câu hỏi của agent | Quyết định nháp |
 |---|------------------|-----------------|
-| 1 | Who is the primary user: the lender or the borrower? | Both are students; the borrower's pain (cost) is the main one, but without lenders there is no supply → design for the lender first (listing must take < 1 min). |
-| 2 | Lend only, or also sell/exchange? | Lend only. Selling = payments = out of scope. |
-| 3 | How do people meet to hand over the book? | Outside the app in v1 (message field in the request). |
-| 4 | Does a lender need to approve each borrower? | Yes – accept/decline (US-05). |
-| 5 | Is search by course code important? | Yes – students think in course codes (CSD201, SWE201). |
-| 6 | Do you need accounts? | Yes, email + password. No social login. |
-| 7 | What if several people request the same book? | Owner accepts one; the others are declined automatically. |
-| 8 | Track due dates and reminders? | Won't in v1. |
+| 1 | Người dùng chính là người cho mượn hay người mượn? | Cả hai đều là sinh viên; nỗi đau chính là của người mượn (chi phí), nhưng không có người cho mượn thì không có sách → thiết kế cho người cho mượn trước (đăng sách phải dưới 1 phút). |
+| 2 | Chỉ cho mượn, hay cả bán/trao đổi? | Chỉ cho mượn. Bán = thanh toán = ngoài phạm vi. |
+| 3 | Hai bên gặp nhau giao sách thế nào? | Tự hẹn ngoài app ở v1 (có ô lời nhắn trong yêu cầu mượn). |
+| 4 | Người cho mượn có cần duyệt từng người mượn không? | Có – chấp nhận/từ chối (US-05). |
+| 5 | Tìm theo mã môn có quan trọng không? | Có – sinh viên nghĩ theo mã môn (CSD201, SWE201). |
+| 6 | Có cần tài khoản không? | Có, email + mật khẩu. Không đăng nhập mạng xã hội. |
+| 7 | Nếu nhiều người cùng yêu cầu một cuốn? | Chủ sách chấp nhận một người; những người khác tự động bị từ chối. |
+| 8 | Có theo dõi hạn trả và nhắc nhở không? | Không làm ở v1. |
 
-Scope cuts in the draft: chat, ratings, photos, notifications, deposits.
-Result: `docs/PRD.md` – 5 Must stories (US-01…US-05), each with ≥ 2 Given/When/Then criteria, and an explicit *Out of scope* list.
+Phần cắt bỏ trong bản nháp: chat, đánh giá, ảnh, thông báo, đặt cọc.
+Kết quả: `docs/PRD.md` – 5 story Must (US-01…US-05), mỗi story có ≥ 2 tiêu chí Given/When/Then, và danh sách *Ngoài phạm vi* rõ ràng.
 
-## Part B – CLAUDE.md
-`CLAUDE.md` contains: project summary, stack, exact commands, structure, conventions, workflow rules. 43 lines.
-Stack deviation recorded: Knex instead of Prisma (Prisma engine binaries could not be downloaded through our network proxy). **Needs instructor approval.**
+## Phần B – CLAUDE.md
+`CLAUDE.md` gồm: tóm tắt dự án, công nghệ, lệnh chính xác, cấu trúc thư mục, quy ước, quy tắc làm việc. 43 dòng.
+Ghi nhận thay đổi công nghệ: dùng Knex thay Prisma (không tải được file engine của Prisma qua proxy mạng). **Cần giảng viên duyệt.**
 
-## Part C – Scaffold + first feature (US-01 CRUD, without auth yet)
-Branch `feat/scaffold` → merged with a merge commit.
+## Phần C – Khung dự án + tính năng đầu tiên (CRUD US-01, chưa có đăng nhập)
+Nhánh `feat/scaffold` → merge bằng merge commit.
 
-Manual test of every CRUD action:
-| Action | How | Result |
+Kiểm tra tay từng thao tác CRUD:
+| Thao tác | Cách làm | Kết quả |
 |--------|-----|--------|
-| Create with empty title | UI Save | "Title is required", no request ✅ |
-| Create | UI form | appears in list ✅ (API 201) |
-| Edit + reload | UI | new title shown ✅ |
-| Delete | UI + confirm | removed; `GET /api/books/1` → 404 ✅ |
-| Validation on API | `curl -X POST … '{"title":""}'` | 400 `{"error":"Title is required"}` ✅ |
+| Tạo với tên trống | bấm Save trên UI | "Title is required", không gửi request ✅ |
+| Tạo | form trên UI | hiện trong danh sách ✅ (API 201) |
+| Sửa + tải lại | UI | hiện tên mới ✅ |
+| Xóa | UI + xác nhận | đã xóa; `GET /api/books/1` → 404 ✅ |
+| Kiểm tra dữ liệu ở API | `curl -X POST … '{"title":""}'` | 400 `{"error":"Title is required"}` ✅ |
 
-**Bug found while testing:** after clicking *Edit* and typing very fast, the author and course code were lost. Cause: the form's `onChange` handlers used `setForm({ ...form, … })` with the `form` value from an older render, while a `useEffect` was filling the form for editing. Fix: functional updates `setForm((f) => ({ ...f, … }))`.
+**Lỗi tìm được khi test:** sau khi bấm *Edit* rồi gõ rất nhanh, tác giả và mã môn bị mất. Nguyên nhân: các hàm `onChange` của form dùng `setForm({ ...form, … })` với giá trị `form` từ lần render cũ, trong khi một `useEffect` đang điền form để sửa. Cách sửa: dùng cập nhật dạng hàm `setForm((f) => ({ ...f, … }))`.
 
-Not done yet (by design – later stories): ownership check (US-01 last criterion needs auth from US-02). The API currently lets anyone edit/delete any book.
+Chưa làm (cố ý – để cho story sau): kiểm tra quyền sở hữu (tiêu chí cuối của US-01 cần đăng nhập từ US-02). Hiện API cho phép bất kỳ ai sửa/xóa bất kỳ sách nào.
 
-## M1 checklist
-- [x] `docs/PRD.md` – 5 Must stories, testable criteria, out of scope
-- [x] `CLAUDE.md` – commands verified
-- [x] `client/` + `server/` scaffold, CRUD for Book
-- [x] `README.md` with setup & run
-- [x] `.env.example`; `.gitignore` contains `.env`
-- [ ] README tested on a teammate's machine – _TODO (team)_
-- [ ] PR reviewed and merged by another member – _TODO (team): the merge is in the history; review on GitHub needs a second person_
+## Checklist M1
+- [x] `docs/PRD.md` – 5 story Must, tiêu chí kiểm thử được, phần ngoài phạm vi
+- [x] `CLAUDE.md` – lệnh đã kiểm tra
+- [x] Khung `client/` + `server/`, CRUD cho Book
+- [x] `README.md` có hướng dẫn cài đặt & chạy
+- [x] `.env.example`; `.gitignore` có `.env`
+- [ ] Thử README trên máy thành viên khác – _TODO (team) – làm một mình: không áp dụng_
+- [ ] PR được thành viên khác review và merge – _TODO (team): merge đã có trong lịch sử; review trên GitHub cần người thứ hai – làm một mình: không áp dụng_
 
 ## Exit ticket
-My acceptance criterion (QA lead): *"Given a book owned by someone else, when I send PUT or DELETE for it, then the API returns 403 and the book is unchanged."*
+Tiêu chí chấp nhận của mình (QA lead): *"Khi tôi gửi PUT hoặc DELETE cho sách của người khác, thì API trả về 403 và sách không đổi."*

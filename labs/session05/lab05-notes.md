@@ -1,21 +1,21 @@
-# Lab 05 notes – Extending your agent
+# Ghi chú Lab 05 – Mở rộng agent
 
-## Part A – Repetition we found
-| Task we asked the agent more than twice | Automate? |
+## Phần A – Những việc lặp lại
+| Việc đã nhờ agent làm hơn hai lần | Tự động hóa? |
 |---|---|
-| "Run the tests; if something fails fix it (not the tests) and run again" | ✅ `/test-and-fix` |
-| "Review my diff against the story before I open a PR" | ✅ `code-reviewer` subagent |
-| "Add a CRUD endpoint with zod validation and tests" | later (`/new-endpoint`) |
-| "Update README API table after changing routes" | later |
+| "Chạy test; nếu lỗi thì sửa code (không sửa test) rồi chạy lại" | ✅ `/test-and-fix` |
+| "Review diff của mình theo story trước khi mở PR" | ✅ subagent `code-reviewer` |
+| "Thêm endpoint CRUD có kiểm tra zod và test" | để sau (`/new-endpoint`) |
+| "Cập nhật bảng API trong README sau khi đổi route" | để sau |
 
-## Parts B–D
-See `docs/automations.md` (design, how to run, before/after, safety) and `.claude/`, `.mcp.json`.
+## Phần B–D
+Xem [docs/automations.md](../../docs/automations.md) – thiết kế, cách chạy, trước/sau, an toàn – và thư mục `.claude/`, file `.mcp.json`.
 
-## Feature 4 – US-05 (`feat/us-05-answer-requests`)
-1. `test: US-05 acceptance tests (failing)` – 7 red
-2. implementation – 26/26 green
-3. `code-reviewer` findings fixed (atomic `available → lent`, 409 message assert)
-4. Requests page + E2E extended: owner signs in, accepts the request, the book disappears from the default search (lent).
+## Tính năng 4 – US-05 (`feat/us-05-answer-requests`)
+1. `test: US-05 acceptance tests (failing)` – 7 đỏ
+2. phần cài đặt – 26/26 xanh
+3. sửa các phát hiện của `code-reviewer` (chuyển `available → lent` một cách nguyên tử, kiểm tra thông báo 409)
+4. Trang Requests + mở rộng E2E: chủ sách đăng nhập, chấp nhận yêu cầu, sách biến mất khỏi kết quả tìm mặc định (đang cho mượn).
 
-## Part E (stretch) – own MCP server
-Not done.
+## Phần E (nâng cao) – MCP server tự viết
+Chưa làm.

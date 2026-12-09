@@ -1,21 +1,21 @@
 # Bug Hunt – Session 8
 
-A tiny task API (Express, in-memory data) with **5 bugs**. Your job is to find, prove and fix them using the method from the lab:
-**reproduce → isolate → hypothesise → fix → regression test.**
+Một API quản lý task nhỏ (Express, dữ liệu trong bộ nhớ) có **5 lỗi**. Nhiệm vụ là tìm, chứng minh và sửa chúng theo phương pháp của lab:
+**tái hiện → khoanh vùng → đặt giả thuyết → sửa → test chống tái phát.**
 
 ```bash
 npm install
-npm test          # the existing tests pass – they don't catch the bugs
-npm start         # API on http://localhost:3000
+npm test          # các test có sẵn đều qua – chúng không bắt được lỗi
+npm start         # API ở http://localhost:3000
 ```
-Pretend to be a user by sending the header `X-User-Id: 1` (or 2, or 3).
+Giả làm người dùng bằng cách gửi header `X-User-Id: 1` (hoặc 2, hoặc 3).
 
-## Bug reports from users
-1. "On page 1 of the task list, I never see the first task, 'Write PRD draft'." (`GET /api/tasks?page=1&limit=3`)
-2. "Searching for `write` finds only one task, but there are two tasks with 'write' in the title."
-3. "I asked for unfinished tasks with `?done=false`, and I got nothing – or the wrong tasks."
-4. "User 2 managed to delete one of user 1's tasks!"
-5. "I created a task with the tag `urgent`. Then my teammate created a task with no tags, and it showed up as `urgent` too."
+## Báo lỗi từ người dùng
+1. "Ở trang 1 của danh sách task, tôi không bao giờ thấy task đầu tiên, 'Write PRD draft'." (`GET /api/tasks?page=1&limit=3`)
+2. "Tìm `write` chỉ ra một task, nhưng có hai task có chữ 'write' trong tên."
+3. "Tôi lọc task chưa xong bằng `?done=false` mà không ra gì – hoặc ra sai task."
+4. "User 2 xóa được task của user 1!"
+5. "Tôi tạo task có tag `urgent`. Sau đó bạn cùng nhóm tạo task không có tag, mà nó cũng hiện là `urgent`."
 
-For each bug: write a **failing test first**, then fix the root cause, then make sure all the tests pass.
-Record in your notes: time spent, your hypothesis, and whether the agent's first guess was right.
+Với mỗi lỗi: viết **test thất bại trước**, rồi sửa nguyên nhân gốc, rồi đảm bảo mọi test đều qua.
+Ghi vào ghi chú: thời gian, giả thuyết của bạn, và lần đoán đầu tiên của agent có đúng không.

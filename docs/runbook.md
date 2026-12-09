@@ -1,66 +1,66 @@
 # Runbook – BookSwap
 
-## Service overview
-- **Frontend URL:** _TODO after first deploy_ (Vercel, project root `client/`)
-- **Backend URL:** _TODO after first deploy_ (Render web service `bookswap-api`, `render.yaml`)
-- **Health check:** `GET <backend>/health` → `200 {"status":"ok","db":"ok"}` or `503 {"status":"error","db":"error"}`
-- **Database:** Neon (PostgreSQL, free tier), connection string with `?sslmode=require`
-- **Owners (on-call this week):** _TODO_
+## Tổng quan dịch vụ
+- **URL frontend:** _TODO sau lần deploy đầu_ (Vercel, thư mục gốc của project là `client/`)
+- **URL backend:** _TODO sau lần deploy đầu_ (Render web service `bookswap-api`, `render.yaml`)
+- **Kiểm tra sức khỏe:** `GET <backend>/health` → `200 {"status":"ok","db":"ok"}` hoặc `503 {"status":"error","db":"error"}`
+- **Database:** Neon (PostgreSQL, gói miễn phí), chuỗi kết nối có `?sslmode=require`
+- **Người phụ trách (trực tuần này):** Lê Thị Kim Anh
 
 ```
-Browser ──► Vercel (static React build, VITE_API_URL) ──► Render (Express API, /health, JSON logs) ──► Neon PostgreSQL
+Trình duyệt ──► Vercel (bản build React tĩnh, VITE_API_URL) ──► Render (Express API, /health, log JSON) ──► Neon PostgreSQL
 ```
 
-## Run locally
+## Chạy ở máy cá nhân
 ```bash
-cp .env.example server/.env     # defaults: SQLite file, random JWT secret
+cp .env.example server/.env     # mặc định: file SQLite, JWT secret ngẫu nhiên
 npm install
-npm run dev                     # http://localhost:5173 (API on :3000)
+npm run dev                     # http://localhost:5173 (API ở :3000)
 npm test && npm run test:e2e
 ```
-Test the API against PostgreSQL (throw-away database – it is wiped for every test):
+Test API trên PostgreSQL (database dùng một lần – bị xóa sạch ở mỗi test):
 ```bash
 TEST_DATABASE_URL=postgres://user:pass@localhost:5432/bookswap_test npm test -w server
 ```
 
-## Environment variables
-| Name | Where set | Required | Purpose |
+## Biến môi trường
+| Tên | Đặt ở đâu | Bắt buộc | Mục đích |
 |------|-----------|----------|---------|
-| `NODE_ENV` | Render (`render.yaml`) | prod | `production` turns on the checks below |
-| `DATABASE_URL` | Render dashboard (secret) | prod | Neon connection string; locally `file:./dev.db` |
-| `JWT_SECRET` | Render dashboard (secret) | prod, ≥ 32 chars | signs login tokens; **rotating it signs everyone out** |
-| `CORS_ORIGIN` | Render dashboard | prod | Vercel URL(s), comma-separated |
-| `TRUST_PROXY` | `render.yaml` = 1 | prod | real client IP for rate limiting |
-| `PORT` | Render sets it | – | default 3000 |
-| `LOG_LEVEL` | optional | – | default `info` |
-| `VITE_API_URL` | Vercel project env | prod build | Render URL, no trailing slash |
+| `NODE_ENV` | Render (`render.yaml`) | khi chạy thật | `production` bật các kiểm tra bên dưới |
+| `DATABASE_URL` | dashboard Render (secret) | khi chạy thật | chuỗi kết nối Neon; ở máy là `file:./dev.db` |
+| `JWT_SECRET` | dashboard Render (secret) | khi chạy thật, ≥ 32 ký tự | ký token đăng nhập; **đổi nó là đăng xuất tất cả mọi người** |
+| `CORS_ORIGIN` | dashboard Render | khi chạy thật | URL Vercel, cách nhau bằng dấu phẩy |
+| `TRUST_PROXY` | `render.yaml` = 1 | khi chạy thật | lấy IP thật của client để giới hạn tần suất |
+| `PORT` | Render tự đặt | – | mặc định 3000 |
+| `LOG_LEVEL` | không bắt buộc | – | mặc định `info` |
+| `VITE_API_URL` | biến môi trường project trên Vercel | khi build thật | URL Render, không có dấu `/` ở cuối |
 
-The server **refuses to start** if a required production variable is missing – check the first log line (`"level":60`).
+Server **từ chối khởi động** nếu thiếu biến bắt buộc khi chạy thật – xem dòng log đầu tiên (`"level":60`).
 
 ## Deploy
-1. Open a PR → CI must be green (`test`, `postgres`; `security` is informational).
-2. Merge to `main` → Render builds (`npm ci && npm run build -w server`) and starts (`npm run start -w server`); migrations run on boot. Vercel builds `client/`.
-3. Check: `curl <backend>/health` = 200, then run the main flow on a phone (sign in → search → request).
-4. Render dashboard → *Events* shows "Deploy live"; Vercel → *Deployments* shows "Ready".
+1. Mở PR → CI phải xanh (`test`, `postgres`; `security` chỉ để tham khảo).
+2. Merge vào `main` → Render build (`npm ci && npm run build -w server`) và chạy (`npm run start -w server`); migration chạy lúc khởi động. Vercel build `client/`.
+3. Kiểm tra: `curl <backend>/health` = 200, rồi chạy luồng chính trên điện thoại (đăng nhập → tìm → gửi yêu cầu).
+4. Dashboard Render → *Events* hiện "Deploy live"; Vercel → *Deployments* hiện "Ready".
 
-## Roll back
-- **Backend:** Render → service → *Events* → previous successful deploy → **Rollback**. Then fix forward with a PR.
-- **Frontend:** Vercel → *Deployments* → previous deployment → **Promote to Production**.
-- **Bad migration:** migrations only add (never edit merged ones). Roll back the code first; if a migration must be undone, write a new migration – do not edit the DB by hand without a backup (Neon → *Branches* → restore point).
+## Quay lại bản cũ (rollback)
+- **Backend:** Render → service → *Events* → bản deploy thành công trước đó → **Rollback**. Sau đó sửa tiếp bằng một PR.
+- **Frontend:** Vercel → *Deployments* → bản deploy trước → **Promote to Production**.
+- **Migration lỗi:** migration chỉ thêm (không bao giờ sửa migration đã merge). Rollback code trước; nếu phải hoàn tác migration thì viết migration mới – không sửa DB bằng tay khi chưa có bản sao lưu (Neon → *Branches* → điểm khôi phục).
 
-## Logs
-Render → service → *Logs*. One JSON line per request: `req.id`, `req.method`, `req.path`, `res.status`, `responseTime`.
-- errors only: filter `"level":50`; startup failure: `"level":60`
-- a user reports an error → ask for the **requestId** shown in the 500 response → search it in the logs.
-- `/health` calls are not logged (noise).
+## Log
+Render → service → *Logs*. Mỗi request một dòng JSON: `req.id`, `req.method`, `req.path`, `res.status`, `responseTime`.
+- chỉ xem lỗi: lọc `"level":50`; lỗi khởi động: `"level":60`
+- người dùng báo lỗi → xin **requestId** hiện trong response 500 → tìm nó trong log.
+- các lần gọi `/health` không được ghi log (tránh nhiễu).
 
-## Known issues / common alerts
-| Symptom | Likely cause | First action |
+## Sự cố đã biết / cảnh báo thường gặp
+| Triệu chứng | Nguyên nhân có thể | Việc đầu tiên |
 |---------|-------------|--------------|
-| First request takes 30–60 s | Render free tier sleeps when idle | open the app a few minutes before a demo |
-| `/health` 503, logs `ECONNREFUSED` / `Connection terminated` | DB down, Neon suspended, or wrong `DATABASE_URL` | check Neon status/console; check the env var was not changed in the last deploy |
-| Service restarts in a loop, `"level":60 could not run migrations` | DB unreachable at boot | same as above – the app comes back by itself once the DB is reachable |
-| `"level":60 JWT_SECRET is required…` | env var missing after a dashboard change | set it again (≥ 32 chars) and redeploy |
-| Browser console: CORS error, API works with curl | `CORS_ORIGIN` does not match the Vercel URL exactly (https, no trailing slash) | fix `CORS_ORIGIN`, redeploy |
-| Many 429 on sign-in from different users | `TRUST_PROXY` missing → everyone shares the proxy IP | set `TRUST_PROXY=1` |
-| Everyone signed out at once | `JWT_SECRET` was rotated | expected; announce it |
+| Request đầu mất 30–60 giây | Gói miễn phí của Render "ngủ" khi không có truy cập | mở app vài phút trước khi demo |
+| `/health` 503, log `ECONNREFUSED` / `Connection terminated` | DB sập, Neon tạm dừng, hoặc `DATABASE_URL` sai | xem trạng thái/console Neon; kiểm tra biến môi trường có bị đổi ở lần deploy gần nhất không |
+| Service khởi động lại liên tục, `"level":60 could not run migrations` | Không kết nối được DB lúc khởi động | như trên – app tự hồi phục khi DB kết nối lại được |
+| `"level":60 JWT_SECRET is required…` | thiếu biến môi trường sau khi sửa trên dashboard | đặt lại (≥ 32 ký tự) và deploy lại |
+| Console trình duyệt báo lỗi CORS, gọi bằng curl thì được | `CORS_ORIGIN` không khớp chính xác URL Vercel (https, không có `/` cuối) | sửa `CORS_ORIGIN`, deploy lại |
+| Nhiều người dùng khác nhau bị 429 khi đăng nhập | thiếu `TRUST_PROXY` → mọi người dùng chung IP của proxy | đặt `TRUST_PROXY=1` |
+| Mọi người bị đăng xuất cùng lúc | `JWT_SECRET` đã bị đổi | là điều bình thường; thông báo cho người dùng |

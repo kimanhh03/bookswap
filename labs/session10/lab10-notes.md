@@ -1,18 +1,18 @@
-# Session 10 – Demo Day checklist
+# Session 10 – Checklist Demo Day
 
-- [ ] Production URL works on a phone; open it 10 minutes before the slot – _TODO after deploy_
-- [x] Demo data prepared (fictional students "Nguyễn Thị Lan", "Trần Văn Minh"; no real personal data) – seed script used for screenshots
-- [ ] Backup: 2-minute screen recording of the main flow – _TODO_
-- [x] Slides exported to PDF: `docs/demo-day.pdf` (8 slides; source `docs/demo-day/slides.html`) – fill in URL, survey numbers and team slide
-- [x] Final report: `docs/final-report.md`
-- [x] AI Engineering Log with final reflection: `logs/kim-anh.md` – _other members: TODO_
-- [x] README: setup, links to all docs, URLs placeholder, team roles placeholder
-- [ ] Tag the release after deploying: `git tag v1.0 && git push --tags` (a `v1.0-rc1` tag marks the release candidate)
+- [ ] URL chạy thật mở được trên điện thoại; mở trước giờ trình bày 10 phút (gói miễn phí hay "ngủ") – _TODO sau khi deploy_
+- [x] Đã chuẩn bị dữ liệu demo (sinh viên giả "Nguyễn Thị Lan", "Trần Văn Minh"; không có dữ liệu cá nhân thật) – dùng script seed để chụp ảnh màn hình
+- [ ] Dự phòng: video quay màn hình 2 phút luồng chính – _TODO_
+- [x] Đã xuất slide ra PDF: `docs/demo-day.pdf` (8 slide; nguồn `docs/demo-day/slides.html`) – còn điền URL, số liệu khảo sát và slide thành viên
+- [x] Báo cáo cuối kỳ: `docs/final-report.md`
+- [x] AI Engineering Log có reflection cuối kỳ: `logs/kim-anh.md` (làm một mình nên chỉ có một log)
+- [x] README: cài đặt, link tới mọi tài liệu, chỗ trống cho URL, chỗ trống cho vai trò
+- [ ] Gắn tag bản phát hành sau khi deploy: `git tag v1.0 && git push --tags` (tag `v1.0-rc1` đánh dấu bản ứng viên)
 
-## Individual Q&A – prepare (my code)
-| Likely question | Where to look |
+## Chuẩn bị hỏi đáp cá nhân (code của mình)
+| Câu hỏi có thể gặp | Xem ở đâu |
 |-----------------|---------------|
-| "Walk us through what happens when the owner clicks *Accept*." | `RequestsPage.tsx` `answer()` → `POST /api/requests/:id/accept` → `requestService.act()` transaction: conditional book update, accept, decline others |
-| "Why is the ownership check on the server?" | anyone can call the API without our UI (curl) – tests `returns 403 …` |
-| "What did the agent get wrong?" | `%` search, UTC dates, `"dev-secret"`, weak 404 test (my own) |
-| "Endpoint returns 500 in production – what first?" | `/health`, then logs filtered by `"level":50` and the `requestId` from the response (runbook) |
+| "Trình bày điều gì xảy ra khi chủ sách bấm *Accept*." | `answer()` trong `RequestsPage.tsx` → `POST /api/requests/:id/accept` → transaction `requestService.act()`: cập nhật sách có điều kiện, chấp nhận, từ chối các yêu cầu khác |
+| "Tại sao kiểm tra quyền sở hữu ở server?" | ai cũng có thể gọi API mà không qua UI (curl) – các test `returns 403 …` |
+| "Agent đã làm sai gì?" | tìm `%`, ngày giờ UTC, `"dev-secret"`, test 404 yếu (do chính mình viết) |
+| "Endpoint trả 500 khi chạy thật – làm gì đầu tiên?" | `/health`, rồi lọc log theo `"level":50` và `requestId` trong response (runbook) |
