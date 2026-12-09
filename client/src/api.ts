@@ -34,7 +34,12 @@ export interface BorrowRequest {
   message: string;
   status: RequestStatus;
   createdAt: string;
+  bookTitle?: string;
+  requesterName?: string;
+  ownerName?: string;
 }
+
+export type RequestAction = "accept" | "decline" | "return";
 
 const TOKEN_KEY = "bookswap.token";
 
@@ -91,4 +96,8 @@ export const api = {
 
   requestBook: (bookId: number, message: string) =>
     request<BorrowRequest>(`/books/${bookId}/requests`, { method: "POST", body: JSON.stringify({ message }) }),
+  incomingRequests: () => request<BorrowRequest[]>("/requests/incoming"),
+  sentRequests: () => request<BorrowRequest[]>("/requests/sent"),
+  answerRequest: (id: number, action: RequestAction) =>
+    request<BorrowRequest>(`/requests/${id}/${action}`, { method: "POST" }),
 };

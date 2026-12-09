@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "./auth-context";
 import { BrowsePage } from "./pages/BrowsePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyBooksPage } from "./pages/MyBooksPage";
+import { RequestsPage } from "./pages/RequestsPage";
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
@@ -20,6 +21,7 @@ function Header() {
         {user ? (
           <>
             <Link to="/my-books">My books</Link>
+            <Link to="/requests">Requests</Link>
             <span className="who">{user.name}</span>
             <button className="link light" onClick={signOut}>Sign out</button>
           </>
@@ -41,6 +43,7 @@ export default function App() {
             <Route path="/" element={<BrowsePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/my-books" element={<RequireAuth><MyBooksPage /></RequireAuth>} />
+            <Route path="/requests" element={<RequireAuth><RequestsPage /></RequireAuth>} />
           </Routes>
         </main>
       </BrowserRouter>
