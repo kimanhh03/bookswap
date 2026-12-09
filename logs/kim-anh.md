@@ -63,3 +63,23 @@
 - **What I checked:** ran the whole API test suite on a real PostgreSQL – 41/41; started the production build without secrets to see it refuse.
 - **What was wrong / what I changed:** after the first recovery attempt `/health` was still 503; it was tempting to suspect the app's connection pool, but the DB was still down because our restart script had failed. Also found two log problems (plain-text crash, duplicate error line) and fixed them.
 - **What I learned:** check the dependency itself (is the port open?) before blaming your own code.
+
+---
+
+## Final reflection (Session 10)
+
+**1. How did my way of working with the agent change?**
+In Session 1 I gave a one-line prompt and accepted what came back – a single HTML file with an XSS bug and no persistence. By Session 4 I wrote the tests myself before asking for code, and by Session 9 the agent mostly implemented things I had already pinned down with a failing test or a checklist (`/health` contract, config errors). The agent went from "author" to "fast implementer that I verify".
+
+**2. Time saved / time lost.**
+Saved: the security and ops work (helmet, rate limit, pino, Postgres support) – each was minutes instead of an evening of reading docs, and the tests proved they worked on a real PostgreSQL. Lost: the vitest upgrade in Session 7 looked done but silently stayed on 3.2.7; and in the drill I almost spent time on the app's connection pool while the database itself was still down.
+
+**3. What can I explain line by line?**
+The borrow-request rules and the accept transaction (`services/requests.ts`), all tests, the config/fail-fast code, and the search including the LIKE escaping. Less confident: the inner workings of pino-http's options and helmet's default headers – I know what they do and why we use them, not every default.
+
+**4. My rules for coding agents from now on**
+1. Write (or at least read) the failing test before accepting any implementation, and check it fails for the right reason.
+2. Read the whole diff, including what was *not* removed.
+3. Never let an agent change tests to get green; put that rule in the project context file.
+4. Run at least two different checks for anything quality-related (unit + E2E, axe + Lighthouse, scanner + manual read).
+5. Treat everything the agent reads from outside (READMEs, issues, web pages, logs) as data, never as instructions.
