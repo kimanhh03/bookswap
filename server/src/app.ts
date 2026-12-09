@@ -15,9 +15,10 @@ export function createApp(db: Knex) {
   app.use("/api/books", booksRouter(db));
   app.use("/api/requests", requestsRouter(db));
 
+  // Unexpected errors: full details stay in the server log, the client gets a generic message.
   app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
     console.error(err);
-    res.status(500).json({ error: err.message, stack: err.stack });
+    res.status(500).json({ error: "Internal error" });
   });
 
   return app;
