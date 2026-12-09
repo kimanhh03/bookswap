@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { Knex } from "knex";
 import { EmailTakenError, userService } from "../services/users.js";
@@ -31,7 +32,17 @@ export function authRouter(db: Knex): Router {
     }
   });
 
-  router.post("/login", async (req, res) => {
+  // 10 failed attempts per client per 15 minutes; successful sign-ins do not count.
+  const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    skipSuccessfulRequests: true,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Too many sign-in attempts. Try again in 15 minutes." },
+  });
+
+  router.post("/login", loginLimiter, async (req, res) => {
     const parsed = loginSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
     const user = await users.verify(parsed.data.email, parsed.data.password);
