@@ -53,6 +53,23 @@ export const migrations: Migration[] = [
       });
     },
   },
+  {
+    name: "004_create_borrow_requests",
+    async up(knex) {
+      await knex.schema.createTable("borrow_requests", (t) => {
+        t.increments("id").primary();
+        t.integer("book_id").notNullable().references("id").inTable("books").onDelete("CASCADE");
+        t.integer("requester_id").notNullable().references("id").inTable("users").onDelete("CASCADE");
+        t.string("message", 300).notNullable().defaultTo("");
+        t.string("status", 10).notNullable().defaultTo("pending");
+        t.timestamp("created_at").notNullable().defaultTo(knex.fn.now());
+        t.index(["book_id", "status"]);
+      });
+    },
+    async down(knex) {
+      await knex.schema.dropTable("borrow_requests");
+    },
+  },
 ];
 
 const source: Knex.MigrationSource<Migration> = {
