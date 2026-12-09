@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { Knex } from "knex";
 import { bookService } from "../services/books.js";
+import { requireAuth } from "../auth.js";
 
 export const bookInputSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(120, "Title must be at most 120 characters"),
@@ -18,29 +19,36 @@ export function booksRouter(db: Knex): Router {
     res.json(await books.list());
   });
 
+  router.get("/mine", requireAuth, async (req, res) => {
+    res.json(await books.listByOwner(req.user!.id));
+  });
+
   router.get("/:id", async (req, res) => {
     const book = await books.get(Number(req.params.id));
     if (!book) return res.status(404).json({ error: "Book not found" });
     res.json(book);
   });
 
-  router.post("/", async (req, res) => {
+  router.post("/", requireAuth, async (req, res) => {
     const parsed = bookInputSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
-    res.status(201).json(await books.create(parsed.data));
+    res.status(201).json(await books.create(req.user!.id, parsed.data));
   });
 
-  router.put("/:id", async (req, res) => {
+  router.put("/:id", requireAuth, async (req, res) => {
     const parsed = bookInputSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
-    const book = await books.update(Number(req.params.id), parsed.data);
-    if (!book) return res.status(404).json({ error: "Book not found" });
-    res.json(book);
+    const existing = await books.get(Number(req.params.id));
+    if (!existing) return res.status(404).json({ error: "Book not found" });
+    if (existing.ownerId !== req.user!.id) return res.status(403).json({ error: "You can only edit your own books" });
+    res.json(await books.update(existing.id, parsed.data));
   });
 
-  router.delete("/:id", async (req, res) => {
-    const ok = await books.remove(Number(req.params.id));
-    if (!ok) return res.status(404).json({ error: "Book not found" });
+  router.delete("/:id", requireAuth, async (req, res) => {
+    const existing = await books.get(Number(req.params.id));
+    if (!existing) return res.status(404).json({ error: "Book not found" });
+    if (existing.ownerId !== req.user!.id) return res.status(403).json({ error: "You can only delete your own books" });
+    await books.remove(existing.id);
     res.status(204).end();
   });
 
