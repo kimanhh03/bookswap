@@ -1,36 +1,36 @@
-# Review Comparison Report – BookSwap (Session 8)
+# Báo cáo so sánh review – BookSwap (Session 8)
 
-> Mini research question: **How does AI code review compare with human code review on our real code?**
+> Câu hỏi nghiên cứu nhỏ: **Review code bằng AI so với review của người trên code thật của mình thì thế nào?**
 
-## 1. Setup
-- **PR reviewed:** our own `feat/us-05-answer-requests` (US-05, 10 files, +320 / −4 lines) – used as the sample because the cross-team pairing happens in class.
-  _TODO (class): repeat on the PR the other team gives us, and give them ours._
-- **Human reviewers:** _TODO (names)_ ; time spent: _TODO_
-- **AI reviewer:** the lab's AI review prompt with the US-05 story + acceptance criteria, run after the merge on `git diff <merge>^1 <merge>`; time: about 5 minutes including reading the output.
+## 1. Cách làm
+- **PR được review:** `feat/us-05-answer-requests` của chính mình (US-05, 10 file, +320 / −4 dòng) – dùng làm mẫu vì phần ghép cặp chéo giữa các nhóm diễn ra trên lớp.
+  _TODO (class): làm lại trên PR nhóm khác đưa, và đưa PR của mình cho họ (làm một mình: hỏi giảng viên cách thay thế)._
+- **Người review:** _TODO (tên)_ ; thời gian: _TODO_ (làm một mình: tự review sau một thời gian để nhìn code bằng con mắt mới)
+- **AI review:** prompt AI review của lab cùng story US-05 + tiêu chí chấp nhận, chạy sau khi merge trên `git diff <merge>^1 <merge>`; thời gian: khoảng 5 phút kể cả đọc kết quả.
 
-## 2. Results
-| # | Comment summary | Category | Found by | Valid? | Severity |
+## 2. Kết quả
+| # | Tóm tắt comment | Loại | Ai tìm ra | Đúng? | Mức độ |
 |---|-----------------|----------|----------|--------|----------|
-| 1 | `DELETE /api/books/:id` lets the owner delete a book that is **lent**; the cascade deletes the accepted request, so the borrower loses the record | correctness | AI | Y | M |
-| 2 | Accept / Decline buttons stay enabled while the request is in flight → a double click sends a second request that fails with 409 "Request is not pending" and shows an error | ux | AI | Y | L |
-| 3 | `client/tsconfig.tsbuildinfo` (build output of `tsc -b`) is committed | docs/hygiene | AI | Y | L |
-| 4 | `GET /api/requests/incoming` and `/sent` have no limit/pagination | performance / api-design | AI | Y (not urgent for a class project) | L |
-| 5 | No component test for `RequestsPage`; only covered by E2E | tests | AI | Y | L |
-| 6 | Accepting silently declines the other pending requests – owner sees no message about it | ux | AI | Partly – it is the PRD rule; a message would help | L |
-| 7 | (earlier, before the merge – `code-reviewer` subagent) read-then-write race on accept | correctness | AI (subagent) | Y | M |
-| h1… | _TODO: human comments, each tagged [category]_ | | Human | | |
+| 1 | `DELETE /api/books/:id` cho phép chủ sách xóa sách **đang cho mượn**; xóa dây chuyền (cascade) xóa luôn yêu cầu đã chấp nhận, nên người mượn mất bản ghi | tính đúng đắn | AI | Đ | TB |
+| 2 | Nút Accept / Decline vẫn bấm được trong lúc request đang chạy → bấm đúp gửi request thứ hai, bị 409 "Request is not pending" và hiện lỗi | trải nghiệm | AI | Đ | Thấp |
+| 3 | `client/tsconfig.tsbuildinfo` (sản phẩm build của `tsc -b`) bị commit | tài liệu/vệ sinh repo | AI | Đ | Thấp |
+| 4 | `GET /api/requests/incoming` và `/sent` không có giới hạn/phân trang | hiệu năng / thiết kế API | AI | Đ (chưa gấp với dự án môn học) | Thấp |
+| 5 | Không có test component cho `RequestsPage`; chỉ được E2E bao phủ | test | AI | Đ | Thấp |
+| 6 | Chấp nhận một yêu cầu thì lặng lẽ từ chối các yêu cầu pending khác – chủ sách không thấy thông báo | trải nghiệm | AI | Một phần – đây là quy tắc của PRD; có thông báo thì tốt hơn | Thấp |
+| 7 | (trước đó, trước khi merge – subagent `code-reviewer`) tranh chấp đọc-rồi-ghi khi accept | tính đúng đắn | AI (subagent) | Đ | TB |
+| h1… | _TODO: comment của người, mỗi cái gắn [loại]_ | | Người | | |
 
-## 3. Summary numbers
-- Human comments: _TODO_ (valid: _TODO_)  AI comments: 7 (valid: 6 fully, 1 partly)  Overlap: _TODO_
-- Acted on: #1, #2, #3, #7 fixed (`fix/review-findings`, US-05 branch); #4–#6 logged as follow-ups.
+## 3. Số liệu tổng hợp
+- Comment của người: _TODO_ (đúng: _TODO_)  Comment của AI: 7 (đúng: 6 hoàn toàn, 1 một phần)  Trùng nhau: _TODO_
+- Đã xử lý: #1, #2, #3, #7 đã sửa (`fix/review-findings`, nhánh US-05); #4–#6 ghi lại để làm sau.
 
-## 4. Examples
-- **AI found, (expected) humans miss:** #1 – nobody on the team thought about deleting a lent book; the AI connected `onDelete("CASCADE")` in the migration with the delete route.
-- **Humans found, AI missed:** _TODO_
-- **AI comment that was wrong / weak:** #6 is partly a false positive – the behaviour is exactly what the PRD asks for; the AI did not know it was a product decision.
+## 4. Ví dụ
+- **AI tìm ra, người (dự đoán) bỏ sót:** #1 – không ai nghĩ tới việc xóa sách đang cho mượn; AI đã nối `onDelete("CASCADE")` trong migration với route xóa.
+- **Người tìm ra, AI bỏ sót:** _TODO_
+- **Comment AI sai / yếu:** #6 một phần là báo nhầm – hành vi này đúng như PRD yêu cầu; AI không biết đó là quyết định sản phẩm.
 
-## 5. Heuristics for trusting AI review (from our data so far – update after the human round)
-1. AI is good at **cross-file consequences** (migration cascade + route) that a reviewer reading one file misses → always run it on schema changes.
-2. AI does not know **why** a product rule exists (#6) → check every UX/business comment against the PRD before acting.
-3. AI review after the fact still finds things; run the `code-reviewer` subagent **before** opening the PR (it found the race in #7 before merge).
-4. Hygiene comments (#3) are cheap wins – accept them without discussion.
+## 5. Kinh nghiệm để tin review của AI (từ dữ liệu hiện có – cập nhật sau vòng review của người)
+1. AI giỏi nhìn ra **hệ quả chéo giữa các file** (cascade trong migration + route) mà người đọc từng file sẽ bỏ sót → luôn chạy khi đổi schema.
+2. AI không biết **tại sao** có một quy tắc sản phẩm (#6) → đối chiếu mọi comment về UX/nghiệp vụ với PRD trước khi làm.
+3. Review sau khi merge vẫn tìm ra lỗi; nên chạy subagent `code-reviewer` **trước** khi mở PR (nó tìm ra lỗi tranh chấp #7 trước khi merge).
+4. Comment về vệ sinh repo (#3) là việc dễ – chấp nhận luôn không cần bàn.

@@ -1,36 +1,32 @@
-# Problem Statement – Team BookSwap (SE_18)
+# Problem Statement – BookSwap (SE_18)
 
-## Team
-| Name | Student ID | Starting role |
+## Thành viên
+| Họ tên | MSSV | Vai trò ban đầu |
 |------|-----------|---------------|
-| Lê Thị Kim Anh | _(điền MSSV)_ | QA/Test lead |
-| _(thành viên 2)_ | | Product/Spec owner |
-| _(thành viên 3)_ | | Tech lead |
-| _(thành viên 4)_ | | Security & DevOps lead |
-| _(thành viên 5)_ | | Reviewer |
+| Lê Thị Kim Anh | _(điền MSSV)_ | QA/Test lead (làm một mình – giữ tất cả các vai) |
 
-## 1. Who is the user?
-University students in their first and second year who need printed textbooks and course readers for one semester only, and older students who still keep those books at home.
+## 1. Người dùng là ai?
+Sinh viên năm nhất, năm hai cần giáo trình in và tài liệu môn học chỉ cho một học kỳ, và sinh viên khóa trên vẫn còn giữ những cuốn sách đó ở nhà.
 
-## 2. What is their pain?
-- A new textbook costs 150 000 – 400 000 VND and is used for one semester. Many students photocopy or go without.
-- Older students keep last year's books on a shelf. They would lend them, but they only find borrowers by posting in large Facebook groups, where posts get buried in a day and there is no record of who has which book.
-- Evidence: _TODO (team) – ask at least 5 students in the class group and write the real numbers here, e.g. "x of y have a textbook they no longer use"._
+## 2. Họ gặp khó khăn gì?
+- Một cuốn giáo trình mới giá 150.000 – 400.000 VND và chỉ dùng một học kỳ. Nhiều bạn đi photo hoặc học không có sách.
+- Sinh viên khóa trên để sách năm ngoái trên kệ. Họ sẵn lòng cho mượn, nhưng chỉ tìm được người mượn bằng cách đăng bài trong các group Facebook lớn – bài bị trôi trong một ngày và không ai biết ai đang có cuốn nào.
+- Bằng chứng: _TODO – hỏi ít nhất 5 bạn trong lớp và ghi số liệu thật vào đây, ví dụ "x trên y bạn có giáo trình không còn dùng"._
 
-## 3. Proposed solution
-**BookSwap** is a web app where students list books they can lend, search by title or course code, and send a borrow request. The owner accepts or declines and marks the book as returned, so everyone can see which books are available right now.
+## 3. Giải pháp đề xuất
+**BookSwap** là web app nơi sinh viên đăng sách có thể cho mượn, tìm theo tên sách hoặc mã môn, và gửi yêu cầu mượn. Chủ sách chấp nhận hoặc từ chối, rồi đánh dấu sách đã trả, nên ai cũng thấy cuốn nào đang có sẵn.
 
-## 4. Why now / why us?
-Every new semester creates the same demand. The core flow (list → search → request → accept → return) fits in 9 weeks. It can continue into EXE101 with campus partners (student unions, libraries).
+## 4. Tại sao là bây giờ / tại sao là chúng tôi?
+Mỗi học kỳ mới lại phát sinh đúng nhu cầu này. Luồng chính (đăng sách → tìm → yêu cầu mượn → chấp nhận → trả) vừa sức trong 9 tuần. Có thể phát triển tiếp ở môn EXE101 với đối tác trong trường (hội sinh viên, thư viện).
 
-## 5. First guess at the main user flow
-1. Sign up with a student email.
-2. List a book (title, author, course code, condition).
-3. Another student searches and opens the book.
-4. They send a borrow request with a short message.
-5. The owner accepts → the book becomes "lent"; later the owner marks it "returned".
+## 5. Phác thảo luồng người dùng chính
+1. Đăng ký bằng email sinh viên.
+2. Đăng một cuốn sách (tên, tác giả, mã môn, tình trạng).
+3. Một sinh viên khác tìm và mở cuốn sách.
+4. Họ gửi yêu cầu mượn kèm lời nhắn ngắn.
+5. Chủ sách chấp nhận → sách chuyển sang "đang cho mượn"; sau đó chủ sách đánh dấu "đã trả".
 
-## 6. Risks and open questions
-- Trust: will owners get their books back? (Could: ratings – out of scope for v1.)
-- Do students prefer exchanging or only lending? We start with lending only.
-- Meeting place / time is arranged outside the app in v1.
+## 6. Rủi ro và câu hỏi còn mở
+- Niềm tin: chủ sách có lấy lại được sách không? (Có thể: đánh giá người mượn – ngoài phạm vi v1.)
+- Sinh viên thích trao đổi hay chỉ cho mượn? Bắt đầu với chỉ cho mượn.
+- Địa điểm / thời gian gặp nhau do hai bên tự hẹn ngoài app ở v1.

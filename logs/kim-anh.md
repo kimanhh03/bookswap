@@ -1,85 +1,87 @@
 # AI Engineering Log – Lê Thị Kim Anh (SE_18 / BookSwap)
 
-### Session 3 – US-02 Sign up / sign in
-- **Goal:** accounts with bcrypt + JWT, and owner-only edit/delete for books.
-- **Key prompt(s):** "Implement US-02 from docs/PRD.md. Follow CLAUDE.md. Make a step-by-step plan: files to change, new files, data model changes, how you will verify each acceptance criterion. Keep the change as small as possible."
-- **What the agent did:** 3 commits on `feat/us-02-auth` (users table + endpoints, `requireAuth` + 403 checks, login page).
-- **What I checked:** every acceptance criterion with curl and a Playwright script; read the full diff.
-- **What was wrong / what I changed:** found the 7-hour time-zone error in `createdAt` and asked for `parseDbDate()`; asked for a 72-char password limit (bcrypt ignores the rest).
-- **What I learned:** "it works on my screen" is not enough – a date can look fine and still be 7 hours off.
+> Các prompt được giữ nguyên tiếng Anh vì đó là nội dung đã thực sự gửi cho agent.
 
-### Session 3 – US-03 Browse & search
-- **Goal:** case-insensitive search by title/author/course code; hide lent books by default.
-- **Key prompt(s):** same plan-mode prompt for US-03; then "continue from docs/notes/us-02.md" after `/clear`.
-- **What the agent did:** search endpoint with bound `like` parameters, Browse page.
-- **What I checked:** 3 criteria by hand; the SQL uses `?` placeholders, not string concatenation.
-- **What was wrong / what I changed:** the old unused `list()` was left in the service → removed.
-- **What I learned:** read the diff for what is *left behind*, not only what is added.
+### Session 3 – US-02 Đăng ký / đăng nhập
+- **Mục tiêu:** tài khoản với bcrypt + JWT, và chỉ chủ sách mới được sửa/xóa sách.
+- **Prompt chính:** "Implement US-02 from docs/PRD.md. Follow CLAUDE.md. Make a step-by-step plan: files to change, new files, data model changes, how you will verify each acceptance criterion. Keep the change as small as possible."
+- **Agent đã làm:** 3 commit trên `feat/us-02-auth` (bảng users + endpoint, `requireAuth` + kiểm tra 403, trang đăng nhập).
+- **Mình đã kiểm tra:** từng tiêu chí chấp nhận bằng curl và script Playwright; đọc toàn bộ diff.
+- **Chỗ sai / mình đã sửa:** phát hiện lỗi lệch múi giờ 7 tiếng ở `createdAt` và yêu cầu thêm `parseDbDate()`; yêu cầu giới hạn mật khẩu 72 ký tự (bcrypt bỏ qua phần còn lại).
+- **Bài học:** "trên màn hình mình chạy được" là chưa đủ – một ngày giờ có thể trông đúng mà vẫn lệch 7 tiếng.
 
-### Session 4 – Test setup, US-04 test-first, CI
-- **Goal:** Vitest/Supertest/Playwright, US-04 built from failing tests, CI on every PR.
-- **Key prompt(s):** "Implement US-04 so that the tests in server/tests/borrow-requests.test.ts pass. You must NOT modify the test files. If you think a test is wrong, stop and tell me why."
-- **What the agent did:** migration `004_create_borrow_requests`, `services/requests.ts`, router; then the Request UI.
-- **What I checked:** red → green in two commits; `git diff` of the implementation commit has no changes under `tests/`; no special-cased test data.
-- **What was wrong / what I changed:** one of *my* tests was weak (404 passed before the route existed). A new edge-case test exposed the LIKE `%` bug from Session 3 – the agent's search code looked safe (bound parameters) but still treated `%` as a wildcard.
-- **What I learned:** a test that is green before the code exists is not testing the code.
+### Session 3 – US-03 Xem & tìm sách
+- **Mục tiêu:** tìm theo tên/tác giả/mã môn không phân biệt hoa thường; mặc định ẩn sách đang cho mượn.
+- **Prompt chính:** cùng prompt plan mode cho US-03; sau `/clear` thì "continue from docs/notes/us-02.md".
+- **Agent đã làm:** endpoint tìm kiếm dùng tham số `like` ràng buộc, trang Browse.
+- **Mình đã kiểm tra:** 3 tiêu chí bằng tay; SQL dùng placeholder `?`, không nối chuỗi.
+- **Chỗ sai / mình đã sửa:** hàm `list()` cũ không dùng vẫn bị để lại trong service → đã xóa.
+- **Bài học:** đọc diff để tìm cái *bị bỏ lại*, không chỉ cái được thêm vào.
 
-### Session 5 – Automations + US-05
-- **Goal:** `/test-and-fix` command, `code-reviewer` subagent, Playwright MCP; US-05 with them.
-- **Key prompt(s):** "Use the code-reviewer subagent on my branch."
-- **What the agent did:** reviewed `feat/us-05-answer-requests`: 1 MED (read-then-write race on accept), 1 LOW (missing assert).
-- **What I checked:** that the MED finding is real – on PostgreSQL (READ COMMITTED) two transactions can both read `available` before either writes; the conditional `UPDATE … WHERE status='available'` makes only one succeed.
-- **What was wrong / what I changed:** my first version of the tests depended on US-05's accept endpoint inside US-04 tests (Session 4) – I learned to keep story tests independent.
-- **What I learned:** a reviewer with no Edit tool is a safe default – it can only talk.
+### Session 4 – Cài đặt test, US-04 viết test trước, CI
+- **Mục tiêu:** Vitest/Supertest/Playwright, US-04 xây từ các test thất bại, CI cho mọi PR.
+- **Prompt chính:** "Implement US-04 so that the tests in server/tests/borrow-requests.test.ts pass. You must NOT modify the test files. If you think a test is wrong, stop and tell me why."
+- **Agent đã làm:** migration `004_create_borrow_requests`, `services/requests.ts`, router; sau đó UI gửi yêu cầu.
+- **Mình đã kiểm tra:** đỏ → xanh trong hai commit; `git diff` của commit cài đặt không đụng gì trong `tests/`; không có xử lý đặc biệt cho dữ liệu test.
+- **Chỗ sai / mình đã sửa:** một test của *chính mình* bị yếu (404 qua khi route còn chưa có). Một test trường hợp biên mới làm lộ lỗi `%` trong LIKE từ Session 3 – code tìm kiếm của agent trông an toàn (tham số ràng buộc) nhưng vẫn coi `%` là ký tự đại diện.
+- **Bài học:** test đã xanh khi code còn chưa có thì không hề kiểm tra code.
 
-### Session 6 – UI + accessibility
-- **Goal:** better Browse screen, design tokens, a11y ≥ 90.
-- **Key prompt(s):** "Audit client/src for accessibility issues (labels, roles, contrast, keyboard). List them, then fix the top 5."
-- **What the agent did:** tokens.css, card grid, skip link, focus ring, aria-labels; added an axe-core E2E test at 1280 px and 375 px.
-- **What I checked:** Lighthouse myself – 98, one failing audit (heading-order) that axe's WCAG tags did not report → fixed → 100.
-- **What was wrong / what I changed:** the first card markup used `<h3>` under the page `<h1>`; tools disagree, so I run both axe and Lighthouse.
-- **What I learned:** "no axe violations" ≠ "Lighthouse 100" – different rule sets.
+### Session 5 – Tự động hóa + US-05
+- **Mục tiêu:** command `/test-and-fix`, subagent `code-reviewer`, Playwright MCP; dùng chúng để làm US-05.
+- **Prompt chính:** "Use the code-reviewer subagent on my branch."
+- **Agent đã làm:** review `feat/us-05-answer-requests`: 1 MED (tranh chấp đọc-rồi-ghi khi accept), 1 LOW (thiếu assert).
+- **Mình đã kiểm tra:** phát hiện MED là thật – trên PostgreSQL (READ COMMITTED) hai transaction có thể cùng đọc `available` trước khi một trong hai ghi; `UPDATE … WHERE status='available'` có điều kiện khiến chỉ một cái thành công.
+- **Chỗ sai / mình đã sửa:** phiên bản test đầu của mình dùng endpoint accept của US-05 bên trong test US-04 (Session 4) – học được là phải giữ test của từng story độc lập.
+- **Bài học:** reviewer không có công cụ Edit là mặc định an toàn – nó chỉ nói được thôi.
 
-### Session 7 – Security scan and fixes
-- **Goal:** scan, triage, fix ≥ 3 issues at the root cause with tests.
-- **Key prompt(s):** the lab's security-review prompt ("…injection, broken access control, password storage, XSS, secrets, CORS, validation, verbose errors… do not change any code yet"), then "Fix this issue: <finding>. Smallest change that removes the root cause. Add a test that would have caught it."
-- **What the agent did:** 5 fix commits, each with a red → green regression test; dependency upgrades.
-- **What I checked:** re-ran `npm audit` (0), all unit/API/E2E tests after the zod 4 and react-router 7 upgrades; confirmed the server really refuses to start with `NODE_ENV=production` and no `JWT_SECRET`.
-- **What was wrong / what I changed:** `--config auto` could not reach semgrep.dev → ran the open rules locally; 42 of 44 Semgrep hits were an i18n rule, not security. The first vitest upgrade silently stayed on 3.2.7 (peer-dependency conflict) – `npm audit` still red told me.
-- **What I learned:** the most dangerous bug (`"dev-secret"`) was one innocent-looking `||` – no scanner flagged it; reading the code did.
+### Session 6 – UI + khả năng truy cập
+- **Mục tiêu:** màn hình Browse tốt hơn, design token, a11y ≥ 90.
+- **Prompt chính:** "Audit client/src for accessibility issues (labels, roles, contrast, keyboard). List them, then fix the top 5."
+- **Agent đã làm:** tokens.css, lưới thẻ, skip link, viền focus, aria-label; thêm test E2E axe-core ở 1280 px và 375 px.
+- **Mình đã kiểm tra:** tự chạy Lighthouse – 98, một mục lỗi (heading-order) mà các tag WCAG của axe không báo → sửa → 100.
+- **Chỗ sai / mình đã sửa:** markup thẻ đầu tiên dùng `<h3>` ngay dưới `<h1>` của trang; các công cụ cho kết quả khác nhau, nên mình chạy cả axe và Lighthouse.
+- **Bài học:** "axe không báo lỗi" ≠ "Lighthouse 100" – hai bộ quy tắc khác nhau.
+
+### Session 7 – Quét và sửa lỗi bảo mật
+- **Mục tiêu:** quét, phân loại, sửa ≥ 3 lỗi tận gốc kèm test.
+- **Prompt chính:** prompt security-review của lab ("…injection, broken access control, password storage, XSS, secrets, CORS, validation, verbose errors… do not change any code yet"), rồi "Fix this issue: <finding>. Smallest change that removes the root cause. Add a test that would have caught it."
+- **Agent đã làm:** 5 commit sửa lỗi, mỗi cái có test chống tái phát đỏ → xanh; nâng cấp thư viện.
+- **Mình đã kiểm tra:** chạy lại `npm audit` (0), mọi test unit/API/E2E sau khi nâng zod 4 và react-router 7; xác nhận server thật sự từ chối khởi động khi `NODE_ENV=production` mà không có `JWT_SECRET`.
+- **Chỗ sai / mình đã sửa:** `--config auto` không kết nối được semgrep.dev → chạy bộ quy tắc mở ở máy; 42 trên 44 kết quả Semgrep là quy tắc i18n, không phải bảo mật. Lần nâng cấp vitest đầu lặng lẽ vẫn ở 3.2.7 (xung đột peer dependency) – `npm audit` vẫn đỏ nên mình mới biết.
+- **Bài học:** lỗi nguy hiểm nhất (`"dev-secret"`) chỉ là một dấu `||` trông vô hại – không công cụ quét nào báo; đọc code mới thấy.
 
 ### Session 8 – AI review + bug hunt
-- **Goal:** compare AI and human review; find 5 seeded bugs with the reproduce → fix → regression method.
-- **Key prompt(s):** "Bug: <symptom>. Steps to reproduce: <steps>. Expected: <x>. Actual: <y>. First write a failing test that reproduces this. Do not fix anything yet."
-- **What the agent did:** 5 red tests in one commit, then 5 one-line-ish fixes; AI review of the US-05 PR (7 comments).
-- **What I checked:** each test was red for the reported reason (not for a typo in the test); after each fix only that test turned green.
-- **What was wrong / what I changed:** AI review comment about auto-declining other requests is a PRD rule, not a bug → not changed.
-- **What I learned:** `Boolean("false")` is `true` – query strings are always strings.
+- **Mục tiêu:** so sánh review của AI và của người; tìm 5 lỗi cài sẵn theo phương pháp tái hiện → sửa → test chống tái phát.
+- **Prompt chính:** "Bug: <symptom>. Steps to reproduce: <steps>. Expected: <x>. Actual: <y>. First write a failing test that reproduces this. Do not fix anything yet."
+- **Agent đã làm:** 5 test đỏ trong một commit, rồi 5 bản sửa gần như một dòng; AI review PR US-05 (7 comment).
+- **Mình đã kiểm tra:** mỗi test đỏ đúng vì lỗi được báo (không phải vì gõ sai trong test); sau mỗi bản sửa chỉ đúng test đó chuyển xanh.
+- **Chỗ sai / mình đã sửa:** comment AI review về việc tự động từ chối các yêu cầu khác là quy tắc của PRD, không phải lỗi → không sửa.
+- **Bài học:** `Boolean("false")` là `true` – giá trị query string luôn là chuỗi.
 
-### Session 9 – Production readiness + incident drill (rehearsal)
-- **Goal:** Postgres, env checks, `/health`, JSON logs, deploy config; practise an incident.
-- **Key prompt(s):** "Here are the last 50 log lines from production (secrets removed)… /health output… what changed recently… List the 3 most likely root causes, ranked, with the evidence for each, and what I should check next."
-- **What the agent did:** Knex pg support, `loadConfig`, pino logger, `/health`; in the drill it read `ECONNREFUSED` from the JSON error line and named the DB as the cause.
-- **What I checked:** ran the whole API test suite on a real PostgreSQL – 41/41; started the production build without secrets to see it refuse.
-- **What was wrong / what I changed:** after the first recovery attempt `/health` was still 503; it was tempting to suspect the app's connection pool, but the DB was still down because our restart script had failed. Also found two log problems (plain-text crash, duplicate error line) and fixed them.
-- **What I learned:** check the dependency itself (is the port open?) before blaming your own code.
+### Session 9 – Sẵn sàng chạy thật + diễn tập sự cố
+- **Mục tiêu:** Postgres, kiểm tra biến môi trường, `/health`, log JSON, cấu hình deploy; tập xử lý sự cố.
+- **Prompt chính:** "Here are the last 50 log lines from production (secrets removed)… /health output… what changed recently… List the 3 most likely root causes, ranked, with the evidence for each, and what I should check next."
+- **Agent đã làm:** hỗ trợ pg cho Knex, `loadConfig`, logger pino, `/health`; trong buổi diễn tập nó đọc `ECONNREFUSED` từ dòng log lỗi JSON và chỉ ra DB là nguyên nhân.
+- **Mình đã kiểm tra:** chạy toàn bộ test API trên PostgreSQL thật – 41/41; khởi động bản build production không có secret để xem nó từ chối.
+- **Chỗ sai / mình đã sửa:** sau lần khôi phục đầu `/health` vẫn 503; dễ nghi pool kết nối của app, nhưng thật ra DB vẫn sập vì script khởi động lại đã thất bại. Cũng tìm ra hai vấn đề về log (crash dạng chữ thường, dòng lỗi bị trùng) và đã sửa.
+- **Bài học:** kiểm tra chính phần phụ thuộc (cổng có mở không?) trước khi đổ cho code của mình.
 
 ---
 
-## Final reflection (Session 10)
+## Reflection cuối kỳ (Session 10)
 
-**1. How did my way of working with the agent change?**
-In Session 1 I gave a one-line prompt and accepted what came back – a single HTML file with an XSS bug and no persistence. By Session 4 I wrote the tests myself before asking for code, and by Session 9 the agent mostly implemented things I had already pinned down with a failing test or a checklist (`/health` contract, config errors). The agent went from "author" to "fast implementer that I verify".
+**1. Cách mình làm việc với agent đã thay đổi thế nào?**
+Ở Session 1 mình đưa một prompt một dòng và chấp nhận những gì nhận về – một file HTML có lỗi XSS và không lưu dữ liệu. Đến Session 4 mình tự viết test trước khi nhờ viết code, và đến Session 9 agent chủ yếu cài đặt những gì mình đã chốt bằng một test thất bại hoặc một checklist (hợp đồng của `/health`, lỗi cấu hình). Agent chuyển từ vai "tác giả" sang "người cài đặt nhanh mà mình kiểm chứng".
 
-**2. Time saved / time lost.**
-Saved: the security and ops work (helmet, rate limit, pino, Postgres support) – each was minutes instead of an evening of reading docs, and the tests proved they worked on a real PostgreSQL. Lost: the vitest upgrade in Session 7 looked done but silently stayed on 3.2.7; and in the drill I almost spent time on the app's connection pool while the database itself was still down.
+**2. Thời gian tiết kiệm / thời gian mất.**
+Tiết kiệm: phần bảo mật và vận hành (helmet, giới hạn tần suất, pino, hỗ trợ Postgres) – mỗi thứ chỉ mất vài phút thay vì cả buổi tối đọc tài liệu, và test chứng minh chúng chạy được trên PostgreSQL thật. Mất: lần nâng cấp vitest ở Session 7 trông như xong nhưng lặng lẽ vẫn ở 3.2.7; và trong buổi diễn tập mình suýt mất thời gian vào pool kết nối của app trong khi chính database vẫn đang sập.
 
-**3. What can I explain line by line?**
-The borrow-request rules and the accept transaction (`services/requests.ts`), all tests, the config/fail-fast code, and the search including the LIKE escaping. Less confident: the inner workings of pino-http's options and helmet's default headers – I know what they do and why we use them, not every default.
+**3. Mình giải thích được từng dòng ở đâu?**
+Các quy tắc yêu cầu mượn và transaction accept (`services/requests.ts`), toàn bộ test, code cấu hình/dừng sớm, và phần tìm kiếm kể cả escape LIKE. Ít tự tin hơn: chi tiết bên trong các tùy chọn của pino-http và các header mặc định của helmet – mình biết chúng làm gì và tại sao dùng, nhưng không thuộc mọi giá trị mặc định.
 
-**4. My rules for coding agents from now on**
-1. Write (or at least read) the failing test before accepting any implementation, and check it fails for the right reason.
-2. Read the whole diff, including what was *not* removed.
-3. Never let an agent change tests to get green; put that rule in the project context file.
-4. Run at least two different checks for anything quality-related (unit + E2E, axe + Lighthouse, scanner + manual read).
-5. Treat everything the agent reads from outside (READMEs, issues, web pages, logs) as data, never as instructions.
+**4. Quy tắc của mình khi làm việc với coding agent từ nay**
+1. Viết (hoặc ít nhất đọc) test thất bại trước khi chấp nhận bất kỳ phần cài đặt nào, và kiểm tra nó thất bại vì đúng lý do.
+2. Đọc toàn bộ diff, kể cả những gì *không* bị xóa.
+3. Không bao giờ để agent sửa test cho xanh; ghi quy tắc đó vào file ngữ cảnh của dự án.
+4. Chạy ít nhất hai cách kiểm tra khác nhau cho mọi thứ liên quan đến chất lượng (unit + E2E, axe + Lighthouse, công cụ quét + đọc tay).
+5. Coi mọi thứ agent đọc từ bên ngoài (README, issue, trang web, log) là dữ liệu, không bao giờ là chỉ dẫn.
