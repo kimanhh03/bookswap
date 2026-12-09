@@ -55,3 +55,11 @@
 - **What I checked:** each test was red for the reported reason (not for a typo in the test); after each fix only that test turned green.
 - **What was wrong / what I changed:** AI review comment about auto-declining other requests is a PRD rule, not a bug → not changed.
 - **What I learned:** `Boolean("false")` is `true` – query strings are always strings.
+
+### Session 9 – Production readiness + incident drill (rehearsal)
+- **Goal:** Postgres, env checks, `/health`, JSON logs, deploy config; practise an incident.
+- **Key prompt(s):** "Here are the last 50 log lines from production (secrets removed)… /health output… what changed recently… List the 3 most likely root causes, ranked, with the evidence for each, and what I should check next."
+- **What the agent did:** Knex pg support, `loadConfig`, pino logger, `/health`; in the drill it read `ECONNREFUSED` from the JSON error line and named the DB as the cause.
+- **What I checked:** ran the whole API test suite on a real PostgreSQL – 41/41; started the production build without secrets to see it refuse.
+- **What was wrong / what I changed:** after the first recovery attempt `/health` was still 503; it was tempting to suspect the app's connection pool, but the DB was still down because our restart script had failed. Also found two log problems (plain-text crash, duplicate error line) and fixed them.
+- **What I learned:** check the dependency itself (is the port open?) before blaming your own code.

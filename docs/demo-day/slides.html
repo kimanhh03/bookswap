@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>BookSwap – Demo Day</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root { --primary:#1f4e79; --accent:#e07a1f; --text:#1f2328; --muted:#57606a; --bg:#f6f7f9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); }
+  .slide { width: 1280px; height: 720px; padding: 56px 72px; position: relative; page-break-after: always; background: #fff; overflow: hidden; }
+  .slide:last-child { page-break-after: auto; }
+  .slide h1 { font-size: 44px; margin: 0 0 24px; color: var(--primary); }
+  .slide h2 { font-size: 22px; margin: 0 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+  .slide p, .slide li { font-size: 24px; line-height: 1.45; }
+  .num { position: absolute; bottom: 28px; right: 48px; color: var(--muted); font-size: 16px; }
+  .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 12px; background: var(--accent); }
+  .title { background: var(--primary); color: #fff; display: flex; flex-direction: column; justify-content: center; }
+  .title h1 { color: #fff; font-size: 72px; }
+  .title p { font-size: 28px; opacity: .9; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+  img.shot { width: 100%; border: 1px solid #d0d7de; border-radius: 8px; }
+  .big { font-size: 64px; font-weight: 800; color: var(--primary); line-height: 1; }
+  .stat { background: var(--bg); border-radius: 12px; padding: 20px 24px; }
+  .stat p { margin: 8px 0 0; font-size: 20px; color: var(--muted); }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 16px; }
+  .arch { display: flex; align-items: center; gap: 18px; margin-top: 40px; }
+  .box { border: 3px solid var(--primary); border-radius: 12px; padding: 18px 20px; font-size: 22px; text-align: center; min-width: 210px; background: #fff; }
+  .box small { display: block; color: var(--muted); font-size: 16px; margin-top: 6px; }
+  .arrow { font-size: 36px; color: var(--accent); }
+  .todo { color: #8a1c1c; }
+  table { border-collapse: collapse; font-size: 22px; width: 100%; }
+  td, th { border-bottom: 1px solid #d0d7de; padding: 10px 8px; text-align: left; }
+</style>
+</head>
+<body>
+
+<section class="slide"><div class="bar"></div>
+  <h2>BookSwap · Team SE_18 &nbsp;|&nbsp; 1 · Problem &amp; user</h2>
+  <h1>A textbook for one semester costs 150–400k VND</h1>
+  <ul>
+    <li><b>User:</b> 1st–2nd year students who need course books for one semester</li>
+    <li><b>Today:</b> buy new, photocopy, or hunt in big Facebook groups where posts disappear in a day</li>
+    <li><b>Supply exists:</b> older students keep last year's books on a shelf</li>
+    <li class="todo">Evidence: [our survey numbers – fill in]</li>
+  </ul>
+  <div class="num">1 / 8</div>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>2 · Solution</h2>
+  <div class="cols">
+    <div>
+      <h1>Find by course code, request in one tap</h1>
+      <p>List a book → others search <b>CSD201</b> → send a request → owner accepts → book shows as <b>lent</b> → mark returned.</p>
+    </div>
+    <img class="shot" src="../ui/browse-after-desktop.png" alt="Browse page with book cards" />
+  </div>
+  <div class="num">2 / 8</div>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>3 · Live demo</h2>
+  <h1>Switch to the browser</h1>
+  <p class="todo">Public URL: [https://…vercel.app] – open 10 minutes early (free tier sleeps)</p>
+  <ol>
+    <li>Lan lists <i>Data Structures and Algorithms in Java</i> (CSD201)</li>
+    <li>Minh searches <b>csd201</b> on his phone and sends a request</li>
+    <li>Lan accepts → the book disappears from search (lent)</li>
+  </ol>
+  <p style="font-size:20px;color:#57606a">Backup: 2-minute screen recording</p>
+  <div class="num">3 / 8</div>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>4 · Architecture</h2>
+  <h1>Simple, free-tier, one repo</h1>
+  <div class="arch">
+    <div class="box">React + Vite + TS<small>Vercel</small></div>
+    <div class="arrow">→</div>
+    <div class="box">Express 5 + TS API<small>Render · /health · JSON logs</small></div>
+    <div class="arrow">→</div>
+    <div class="box">PostgreSQL<small>Neon (SQLite locally)</small></div>
+  </div>
+  <ul style="margin-top:40px">
+    <li>Knex (same queries on SQLite and Postgres) · zod validation · bcrypt + JWT</li>
+    <li>npm workspaces <code>client/</code> + <code>server/</code></li>
+  </ul>
+  <div class="num">4 / 8</div>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>5 · How we worked with agents</h2>
+  <ul>
+    <li><b>CLAUDE.md</b> – commands, conventions, 6 security rules; one new rule every week</li>
+    <li><b>Plan first</b> → small commits → read every diff; <b>test-first</b> for US-04 and US-05</li>
+    <li><b>Automations:</b> <code>/test-and-fix</code> command · <code>code-reviewer</code> subagent (no edit tools) · Playwright MCP</li>
+    <li><b>Caught:</b> dates 7 h off (SQLite UTC read as local) · <code>%</code> search returned every book · race on "accept" (found by the reviewer subagent)</li>
+  </ul>
+  <div class="num">5 / 8</div>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>6 · Quality</h2>
+  <div class="grid4">
+    <div class="stat"><div class="big">46</div><p>unit + API tests, also run on PostgreSQL in CI</p></div>
+    <div class="stat"><div class="big">5</div><p>E2E tests incl. axe accessibility at 375 px</p></div>
+    <div class="stat"><div class="big">6→0</div><p>npm audit vulnerabilities; 5 security fixes with tests</p></div>
+    <div class="stat"><div class="big">100</div><p>Lighthouse accessibility (Browse, Login)</p></div>
+  </div>
+  <p style="margin-top:28px"><b>Most dangerous finding:</b> JWT secret fell back to <code>"dev-secret"</code> → anyone could forge a login. Now the server refuses to start without a strong secret.</p>
+  <p><b>Incident drill:</b> DB outage → <code>/health</code> 503 + request id in logs → recovered; 3 action items done.</p>
+  <div class="num">6 / 8</div>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>7 · Team</h2>
+  <table>
+    <tr><th>Member</th><th>Role(s)</th><th>Main work</th></tr>
+    <tr><td>Lê Thị Kim Anh</td><td>QA/Test lead</td><td>test setup, US-04/05 tests, security tests, a11y</td></tr>
+    <tr class="todo"><td>[member 2]</td><td>[role]</td><td>[PRs]</td></tr>
+    <tr class="todo"><td>[member 3]</td><td>[role]</td><td>[PRs]</td></tr>
+    <tr class="todo"><td>[member 4]</td><td>[role]</td><td>[PRs]</td></tr>
+    <tr class="todo"><td>[member 5]</td><td>[role]</td><td>[PRs]</td></tr>
+  </table>
+  <div class="num">7 / 8</div>
+</section>
+
+<section class="slide"><div class="bar"></div>
+  <h2>8 · Next steps</h2>
+  <ul>
+    <li>Move the login token to an httpOnly cookie</li>
+    <li>Due dates + reminder before the book must be returned</li>
+    <li>Ratings after return (trust between strangers)</li>
+    <li><b>EXE101:</b> pilot with one faculty's student union at the start of next semester</li>
+  </ul>
+  <p style="margin-top:40px;font-size:28px"><b>Thank you – questions?</b></p>
+  <div class="num">8 / 8</div>
+</section>
+
+</body>
+</html>
