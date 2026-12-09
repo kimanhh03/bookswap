@@ -1,46 +1,46 @@
-# Ghi chú Lab 06 – UI nhanh với AI + mốc MVP (M2)
+# Lab 06 notes – Rapid UI with AI + MVP checkpoint (M2)
 
-Màn hình chính: **Browse / Find a book** (`/`) – mọi người dùng bắt đầu từ đây.
+Key screen: **Browse / Find a book** (`/`) – every user starts here.
 
-## Phần A – Hai phương án UI
-| | Phương án A – danh sách dạng hàng (cũ) | Phương án B – lưới thẻ (đã chọn) |
+## Part A – Two UI options
+| | Option A – list rows (existing) | Option B – card grid (chosen) |
 |---|---|---|
-| Ảnh (điện thoại) | `docs/ui/browse-before-phone.png` | `docs/ui/browse-after-phone.png` |
-| Ảnh (máy tính) | `docs/ui/browse-before-desktop.png` | `docs/ui/browse-after-desktop.png` |
-| Mã môn | ẩn trong dòng thông tin màu xám | nhãn có viền ở đầu thẻ – sinh viên tìm theo mã môn (PRD US-03) |
-| Nút yêu cầu mượn | nút nhỏ bên phải | chân thẻ rộng hết chiều ngang, vùng chạm 44 px |
-| Khách | không hiện gì | "Sign in to request this book" |
+| Screenshot (phone) | `docs/ui/browse-before-phone.png` | `docs/ui/browse-after-phone.png` |
+| Screenshot (desktop) | `docs/ui/browse-before-desktop.png` | `docs/ui/browse-after-desktop.png` |
+| Course code | hidden in the grey meta line | outlined chip at the top – students search by course code (PRD US-03) |
+| Request action | small button on the right | full-width card footer, 44 px tap target |
+| Guest | nothing shown | "Sign in to request this book" |
 
-Chọn theo luồng chính của PRD (tìm theo mã môn → gửi yêu cầu), không theo vẻ ngoài.
+Choice made with the PRD's main flow as the criterion (find by course code → request), not looks.
 
-> Lab yêu cầu dùng công cụ tạo app bằng AI (v0 / Bolt / Lovable, đăng nhập bằng GitHub). Ở đây cả hai phương án được làm bằng coding agent thay thế.
-> _TODO: tạo hai phương án bằng v0/Bolt với prompt bên dưới, đặt ảnh vào `docs/ui/`, và ghi trong exit ticket công cụ đó làm tốt/kém hơn ở đâu._
+> The lab asks for an AI app generator (v0 / Bolt / Lovable, signed in with GitHub). Both options here were produced with the coding agent instead.
+> _TODO (team): generate the two options in v0/Bolt with the prompt below, put the screenshots in `docs/ui/`, and note in the exit ticket what the generator did better/worse._
 >
-> Prompt đã chuẩn bị (giữ tiếng Anh để dán vào công cụ): *Design the "Find a book" screen for BookSwap, a web app for Vietnamese university students who lend used textbooks. Users need to: search by title/author/course code, see if a book is available, send a borrow request. Data shown: course code, title, author, condition, owner name, status (sample: "CSD201 – Data Structures and Algorithms in Java – Robert Lafore – Good – Nguyễn Thị Lan – available"). Style: clean, friendly, mobile-first, lots of white space, one accent colour. Use React + TypeScript + Tailwind. Components only, no backend, mock data in a separate file.*
+> Prompt prepared: *Design the "Find a book" screen for BookSwap, a web app for Vietnamese university students who lend used textbooks. Users need to: search by title/author/course code, see if a book is available, send a borrow request. Data shown: course code, title, author, condition, owner name, status (sample: "CSD201 – Data Structures and Algorithms in Java – Robert Lafore – Good – Nguyễn Thị Lan – available"). Style: clean, friendly, mobile-first, lots of white space, one accent colour. Use React + TypeScript + Tailwind. Components only, no backend, mock data in a separate file.*
 
-## Phần B – Tích hợp
-- Không thay project bằng project được sinh ra; chỉ đổi markup/CSS của trang Browse. Giữ API thật (`api.searchBooks`), auth context và routing hiện có. Không đổi code server.
-- **Không** thêm Tailwind: project đã dùng CSS thuần, nên hệ thống thiết kế là các biến CSS.
-- Hệ thống thiết kế: `client/src/styles/tokens.css` – 1 màu chính, 1 màu nhấn, các màu xám, màu trạng thái, 2 cỡ tiêu đề + chữ thường + chữ nhỏ, thang khoảng cách 4–32 px, `--tap: 44px`. Đã thêm quy tắc vào `CLAUDE.md`.
-- E2E từ Lab 04 vẫn xanh sau thay đổi (locator theo role/label không phụ thuộc class CSS).
+## Part B – Integration
+- No generated project replaced ours; only the Browse markup/CSS changed. Real API (`api.searchBooks`), existing auth context and routing kept. No server code changed.
+- Tailwind was **not** added: the project already used plain CSS, so the design system is CSS variables.
+- Design system: `client/src/styles/tokens.css` – 1 primary, 1 accent, greys, status colours, 2 heading sizes + body + small, spacing scale 4–32 px, `--tap: 44px`. Rule added to `CLAUDE.md`.
+- E2E from Lab 04 still green after the change (role/label locators did not depend on CSS classes).
 
-## Phần C – Responsive + khả năng truy cập
-| Kiểm tra | Cách làm | Kết quả |
+## Part C – Responsive + accessibility
+| Check | How | Result |
 |-------|-----|--------|
-| Chạy được ở 375 px | Playwright ở 375×667; kiểm tra không có thanh cuộn ngang | ✅ trên Login, My books, Browse, Requests |
-| Tab tới được mọi thứ, thấy rõ focus | test E2E bàn phím + viền `:focus-visible` 3 px màu nhấn; skip link | ✅ |
-| Mọi ô nhập đều có label | quy tắc `label` của axe | ✅ |
-| Độ tương phản | `color-contrast` của axe (WCAG AA) | ✅ |
-| Lighthouse accessibility ≥ 90 | Lighthouse 12, mobile | Browse **98 → 100** sau khi sửa *heading-order* (nhảy từ h1 → h3); Login **100** |
-| Ảnh có alt text | v1 không có ảnh | không áp dụng |
+| Works at 375 px | Playwright at 375×667; assert no horizontal scroll | ✅ on Login, My books, Browse, Requests |
+| Tab reaches everything, focus visible | keyboard E2E test + `:focus-visible` 3 px accent outline; skip link | ✅ |
+| Every input has a label | axe `label` rule | ✅ |
+| Contrast | axe `color-contrast` (WCAG AA) | ✅ |
+| Lighthouse accessibility ≥ 90 | Lighthouse 12, mobile | Browse **98 → 100** after fixing *heading-order* (h1 → h3 jump); Login **100** |
+| Images have alt text | no images in v1 | n/a |
 
-Đã tự động hóa trong `e2e/a11y.spec.ts` (axe-core, WCAG 2 A/AA, máy tính + điện thoại) để CI bắt được lỗi tái phát.
+Automated in `e2e/a11y.spec.ts` (axe-core, WCAG 2 A/AA, desktop + phone) so CI catches regressions.
 
-Các sửa đổi a11y thêm: `aria-label` cho các nút lặp lại ("Edit Clean Code", "Accept Trần Văn Minh's request for …"), mỗi trang một `<h1>`, đếm số kết quả với `aria-live`.
+Extra a11y changes made: `aria-label` on repeated buttons ("Edit Clean Code", "Accept Trần Văn Minh's request for …"), one `<h1>` per page, `aria-live` result count.
 
-## Mốc MVP
-- [ ] _TODO: demo trực tiếp 3 phút (người dùng & vấn đề → luồng chính → bước tiếp)._
-- [ ] _TODO: mỗi góp ý → một GitHub issue có nhãn `mvp-feedback` (làm một mình: lấy góp ý từ giảng viên/bạn bè)._
-- [ ] _TODO: đổi vai và ghi vai mới vào README (làm một mình: không áp dụng)._
+## MVP checkpoint
+- [ ] _TODO (team): 3-minute live demo (user & problem → main flow → next)._
+- [ ] _TODO (Product owner): every feedback item → GitHub issue with label `mvp-feedback`._
+- [ ] _TODO: rotate roles and record the new roles in README._
 
-Kịch bản demo đã chuẩn bị: "Sinh viên trả 150–400 nghìn cho một cuốn giáo trình chỉ dùng một học kỳ. BookSwap: Lan đăng *Data Structures* (CSD201) → Minh tìm `csd201` → gửi yêu cầu → Lan chấp nhận → sách hiện là đang cho mượn. Tiếp theo: deploy + rà soát bảo mật."
+Demo script prepared: "Students pay 150–400k VND for a textbook used one semester. BookSwap: Lan lists *Data Structures* (CSD201) → Minh searches `csd201` → sends a request → Lan accepts → the book shows as lent. Next: deploy + security pass."

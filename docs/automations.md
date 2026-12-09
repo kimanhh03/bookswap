@@ -1,40 +1,40 @@
-# Tự động hóa (Session 5)
+# Automations (Session 5)
 
-Hai automation nằm trong repo, nên ai pull về cũng có. Cả hai là file Markdown thường mà Claude Code đọc từ `.claude/`.
+Two automations live in the repo, so every teammate gets them when they pull. Both are plain Markdown files that Claude Code loads from `.claude/`.
 
-| # | Tên | Loại | File |
+| # | Name | Type | File |
 |---|------|------|------|
 | 1 | `/test-and-fix` | slash command | `.claude/commands/test-and-fix.md` |
 | 2 | `code-reviewer` | subagent | `.claude/agents/code-reviewer.md` |
-| + | Playwright MCP | MCP server có sẵn | `.mcp.json` |
+| + | Playwright MCP | existing MCP server | `.mcp.json` |
 
 ---
 
 ## 1. `/test-and-fix`
-1. **Mục tiêu** – thay cho prompt đã gõ nhiều lần ở Session 3–4: "chạy test, nếu lỗi thì sửa rồi chạy lại".
-2. **Thiết kế** – slash command. Đầu vào: tùy chọn `server`, `client` hoặc một file test. Đầu ra: một dòng nếu xanh; nếu không thì bảng *test lỗi → nguyên nhân gốc → cách sửa (file:dòng)*, các file đã đổi và những gì vẫn còn lỗi. Tối đa 3 vòng.
-3. **Cách chạy** – trong Claude Code: `/test-and-fix`, `/test-and-fix server`, `/test-and-fix server/tests/books.test.ts`.
-4. **Trước vs sau** – trước: phải nhắc lại quy tắc "không bao giờ sửa test" trong mỗi prompt, và từng quên một lần. Sau: quy tắc nằm sẵn trong command nên không thể quên. _(Thời gian: TODO – đo một lần chạy thật trong Claude Code: prompt tay vs. command.)_
-5. **An toàn** – chỉ được sửa `server/src` và `client/src`; không được sửa `server/tests/`, `e2e/` hay `*.test.ts(x)`; phải dừng và giải thích nếu một test có vẻ sai; không bao giờ commit, push hay xóa. Cũng được nhắc lại trong `CLAUDE.md` ("Never change tests to make them pass without asking").
+1. **Goal** – replaces the prompt we typed several times in Sessions 3–4: "run the tests, if something fails fix it and run again".
+2. **Design** – slash command. Input: optional `server`, `client` or a test file. Output: one line when green; otherwise a table *failing test → root cause → fix (file:line)*, the changed files and what is still broken. Max 3 rounds.
+3. **How to run** – in Claude Code: `/test-and-fix`, `/test-and-fix server`, `/test-and-fix server/tests/books.test.ts`.
+4. **Before vs after** – before: we had to repeat the "never change tests" rule in every prompt, and once forgot it. After: the rule is part of the command, so it cannot be forgotten. _(Timing: TODO (team) – measure one real run in Claude Code: manual prompt vs. command.)_
+5. **Safety** – may only edit `server/src` and `client/src`; must not edit `server/tests/`, `e2e/` or `*.test.ts(x)`; must stop and explain if a test looks wrong; never commits, pushes or deletes. Also repeated in `CLAUDE.md` ("Never change tests to make them pass without asking").
 
-## 2. Subagent `code-reviewer`
-1. **Mục tiêu** – một lượt review trước khi mở PR, để người review tập trung vào logic nghiệp vụ, không phải đi tìm chỗ thiếu kiểm tra 403.
-2. **Thiết kế** – subagent có ngữ cảnh riêng. Đọc `git diff main...HEAD`, story trong `docs/PRD.md` và `CLAUDE.md`. Đối chiếu từng tiêu chí chấp nhận với test, kiểm soát truy cập, kiểm tra zod, định dạng lỗi, secret/stack trace, code thừa. Đầu ra: `[HIGH|MED|LOW] file:dòng – vấn đề – cách sửa` + `Ready for PR: yes/no`.
-3. **Cách chạy** – "Use the code-reviewer subagent on my branch." (`/agents` sẽ liệt kê nó.)
-4. **Trước vs sau** – đã dùng trên `feat/us-05-answer-requests` (Tính năng 4). Phát hiện:
-   - `[MED] server/src/services/requests.ts` – accept đọc `book.status` rồi cập nhật bằng một query riêng; trên PostgreSQL, hai lần accept cùng lúc có thể cùng thành công – cần cập nhật có điều kiện (`where status = 'available'`) và kiểm tra số dòng bị ảnh hưởng. → **đã sửa**
-   - `[LOW] server/tests/answer-requests.test.ts` – lỗi 409 khi "return" một yêu cầu đang pending không kiểm tra nội dung thông báo. → **đã sửa**
-   - `Ready for PR: no` → sau khi sửa: `yes`.
-5. **An toàn** – `tools: Read, Grep, Glob, Bash` – **không có Edit/Write**, nên không sửa được code. Prompt giới hạn Bash ở các lệnh chỉ đọc (`git diff`, `git log`, `npm test`) và cấm commit hay push. Rủi ro còn lại: về kỹ thuật Bash vẫn chạy được mọi lệnh → dựa vào hộp xin quyền của Claude Code cho mọi lệnh không nằm trong danh sách cho phép.
+## 2. `code-reviewer` subagent
+1. **Goal** – a review pass before opening a PR, so human reviewers spend their time on business logic, not on missing 403 checks.
+2. **Design** – subagent with its own context. Reads `git diff main...HEAD`, the story in `docs/PRD.md` and `CLAUDE.md`. Checks each acceptance criterion against tests, access control, zod validation, error format, secrets/stack traces, leftovers. Output: `[HIGH|MED|LOW] file:line – problem – fix` + `Ready for PR: yes/no`.
+3. **How to run** – "Use the code-reviewer subagent on my branch." (`/agents` lists it.)
+4. **Before vs after** – used on `feat/us-05-answer-requests` (Feature 4). Findings:
+   - `[MED] server/src/services/requests.ts – accept reads book.status, then updates it in a separate query; two concurrent accepts on PostgreSQL could both succeed – make the update conditional (where status = 'available') and check the row count.` → **fixed**
+   - `[LOW] server/tests/answer-requests.test.ts – the 409 for "return" on a pending request does not assert the message` → **fixed**
+   - `Ready for PR: no` → after the fixes: `yes`.
+5. **Safety** – `tools: Read, Grep, Glob, Bash` – **no Edit/Write**, so it cannot change code. The prompt restricts Bash to read-only commands (`git diff`, `git log`, `npm test`), and says never commit or push. Risk left: Bash could technically run any command → we rely on Claude Code's permission prompt for anything that is not in the allow-list.
 
 ## Playwright MCP
-`.mcp.json` (phạm vi project) – agent có thể mở app đang chạy trong trình duyệt, bấm thử và chụp màn hình. Lệnh tương đương: `claude mcp add --scope project playwright -- npx @playwright/mcp@latest`.
-Nguồn: gói chính thức `@playwright/mcp` của Microsoft. _TODO: chạy `/mcp` một lần trong Claude Code để xác nhận kết nối được._
+`.mcp.json` (project scope) – the agent can open the running app in a browser, click through it and take screenshots. Equivalent command: `claude mcp add --scope project playwright -- npx @playwright/mcp@latest`.
+Source: Microsoft's official `@playwright/mcp` package. _TODO (team): run `/mcp` once in Claude Code to confirm it connects on each machine._
 
-## Tính năng 4 đã dùng automation thế nào
-US-05 (chấp nhận/từ chối/trả sách) được làm theo kiểu viết test trước; checklist của `code-reviewer` được chạy trên nhánh trước khi merge và tìm ra lỗi tranh chấp (race condition) ở trên.
+## How Feature 4 used the automations
+US-05 (accept/decline/return) was built test-first; the `code-reviewer` checklist was run on the branch before merging and found the race condition above.
 
-> Ghi chú: trong lần chạy này, agent làm theo hướng dẫn của các automation từng bước ngay trong cùng phiên, chứ không gọi qua Claude Code CLI. Hãy chạy thử một lần trong Claude Code (`/test-and-fix`, `/agents`) để xác nhận chúng tải được trên phiên bản của bạn.
+> Note: in this run the automations' instructions were followed step by step by the agent in the same session, not invoked through the Claude Code CLI. Run them once in Claude Code (`/test-and-fix`, `/agents`) to confirm they load on your version.
 
-## Exit ticket – rủi ro khi thêm công cụ
-Nhiều công cụ hơn = nhiều đường hơn để văn bản không đáng tin (một issue, một trang web mở qua MCP) khiến agent *hành động*. Hạn chế: chỉ cho mỗi subagent đúng công cụ nó cần (reviewer không có Edit/Write), giữ hộp xin quyền cho Bash, và chỉ dùng MCP server chính thức.
+## Exit ticket – risk of more tools
+More tools = more ways for untrusted text (an issue, a web page opened through MCP) to make the agent *act*. Limit: give each subagent only the tools its job needs (the reviewer has no Edit/Write), keep permission prompts on for Bash, and only use official MCP servers.
