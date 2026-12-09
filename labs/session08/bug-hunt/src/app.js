@@ -17,7 +17,8 @@ app.get("/api/tasks", (req, res) => {
   let result = tasks;
 
   if (req.query.q) {
-    result = result.filter((t) => t.title.includes(req.query.q));
+    const q = String(req.query.q).toLowerCase();
+    result = result.filter((t) => t.title.toLowerCase().includes(q));
   }
   if (req.query.done !== undefined) {
     result = result.filter((t) => t.done == Boolean(req.query.done));
