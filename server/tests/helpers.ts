@@ -1,13 +1,13 @@
 import request from "supertest";
-import { createApp } from "../src/app.js";
+import { AppOptions, createApp } from "../src/app.js";
 import { createDb } from "../src/db/knex.js";
 import { migrateLatest } from "../src/db/migrations.js";
 
 /** A fresh app with its own in-memory SQLite database (never touches dev.db). */
-export async function makeTestApp() {
+export async function makeTestApp(options: AppOptions = { corsOrigins: [] }) {
   const db = createDb(":memory:");
   await migrateLatest(db);
-  const app = createApp(db);
+  const app = createApp(db, options);
   return { app, db };
 }
 
