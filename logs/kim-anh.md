@@ -31,3 +31,11 @@
 - **What I checked:** that the MED finding is real – on PostgreSQL (READ COMMITTED) two transactions can both read `available` before either writes; the conditional `UPDATE … WHERE status='available'` makes only one succeed.
 - **What was wrong / what I changed:** my first version of the tests depended on US-05's accept endpoint inside US-04 tests (Session 4) – I learned to keep story tests independent.
 - **What I learned:** a reviewer with no Edit tool is a safe default – it can only talk.
+
+### Session 6 – UI + accessibility
+- **Goal:** better Browse screen, design tokens, a11y ≥ 90.
+- **Key prompt(s):** "Audit client/src for accessibility issues (labels, roles, contrast, keyboard). List them, then fix the top 5."
+- **What the agent did:** tokens.css, card grid, skip link, focus ring, aria-labels; added an axe-core E2E test at 1280 px and 375 px.
+- **What I checked:** Lighthouse myself – 98, one failing audit (heading-order) that axe's WCAG tags did not report → fixed → 100.
+- **What was wrong / what I changed:** the first card markup used `<h3>` under the page `<h1>`; tools disagree, so I run both axe and Lighthouse.
+- **What I learned:** "no axe violations" ≠ "Lighthouse 100" – different rule sets.
