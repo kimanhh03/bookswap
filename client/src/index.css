@@ -18,3 +18,8 @@ nav { display: flex; gap: 12px; align-items: center; }
 .narrow { max-width: 360px; margin: 24px auto; }
 button.link { background: none; border: none; color: #1f4e79; text-decoration: underline; cursor: pointer; padding: 0; }
 button.link.light { color: #fff; }
+.search { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin-bottom: 16px; }
+.grow { flex: 1; min-width: 200px; }
+label.inline { flex-direction: row; align-items: center; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #e3f1e6; color: #1b5e20; }
+.badge.lent { background: #fdecea; color: #8a1c1c; }

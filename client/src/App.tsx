@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth-context";
+import { BrowsePage } from "./pages/BrowsePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyBooksPage } from "./pages/MyBooksPage";
 
@@ -37,7 +38,7 @@ export default function App() {
         <Header />
         <main>
           <Routes>
-            <Route path="/" element={<Navigate to="/my-books" replace />} />
+            <Route path="/" element={<BrowsePage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/my-books" element={<RequireAuth><MyBooksPage /></RequireAuth>} />
           </Routes>
