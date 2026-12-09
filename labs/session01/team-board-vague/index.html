@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Team Task Board</title>
+<style>
+  body { font-family: sans-serif; background: #f3f3f3; margin: 0; padding: 20px; }
+  .board { display: flex; gap: 16px; }
+  .col { background: #fff; border-radius: 8px; padding: 12px; flex: 1; min-height: 300px; }
+  .task { background: #e8f0fe; margin: 8px 0; padding: 8px; border-radius: 4px; cursor: grab; }
+</style>
+</head>
+<body>
+<h1>Team Task Board</h1>
+<input id="t" placeholder="New task" /> <button onclick="add()">Add</button>
+<div class="board">
+  <div class="col" id="todo" ondragover="event.preventDefault()" ondrop="drop(event)"><h2>To Do</h2></div>
+  <div class="col" id="doing" ondragover="event.preventDefault()" ondrop="drop(event)"><h2>In Progress</h2></div>
+  <div class="col" id="done" ondragover="event.preventDefault()" ondrop="drop(event)"><h2>Done</h2></div>
+</div>
+<script>
+  let n = 0;
+  function add() {
+    const v = document.getElementById('t').value;
+    const d = document.createElement('div');
+    d.className = 'task'; d.draggable = true; d.id = 'task' + n++;
+    d.innerHTML = v;
+    d.ondragstart = e => e.dataTransfer.setData('id', d.id);
+    document.getElementById('todo').appendChild(d);
+    document.getElementById('t').value = '';
+  }
+  function drop(e) {
+    const el = document.getElementById(e.dataTransfer.getData('id'));
+    e.currentTarget.appendChild(el);
+  }
+</script>
+</body>
+</html>

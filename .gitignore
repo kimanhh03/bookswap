@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.db
+*.db-journal
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+semgrep.txt
+.DS_Store
