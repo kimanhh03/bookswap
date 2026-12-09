@@ -21,7 +21,12 @@ app.get("/api/tasks", (req, res) => {
     result = result.filter((t) => t.title.toLowerCase().includes(q));
   }
   if (req.query.done !== undefined) {
-    result = result.filter((t) => t.done == Boolean(req.query.done));
+    // Boolean("false") is true – compare the string instead.
+    if (req.query.done !== "true" && req.query.done !== "false") {
+      return res.status(400).json({ error: "done must be true or false" });
+    }
+    const done = req.query.done === "true";
+    result = result.filter((t) => t.done === done);
   }
 
   const start = (page - 1) * limit; // pages are 1-based
