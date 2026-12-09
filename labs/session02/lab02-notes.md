@@ -19,7 +19,7 @@ Scope cuts in the draft: chat, ratings, photos, notifications, deposits.
 Result: `docs/PRD.md` – 5 Must stories (US-01…US-05), each with ≥ 2 Given/When/Then criteria, and an explicit *Out of scope* list.
 
 ## Part B – CLAUDE.md
-`CLAUDE.md` contains: project summary, stack, exact commands, structure, conventions, workflow rules. 49 lines.
+`CLAUDE.md` contains: project summary, stack, exact commands, structure, conventions, workflow rules. 43 lines.
 Stack deviation recorded: Knex instead of Prisma (Prisma engine binaries could not be downloaded through our network proxy). **Needs instructor approval.**
 
 ## Part C – Scaffold + first feature (US-01 CRUD, without auth yet)

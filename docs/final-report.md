@@ -26,7 +26,7 @@ Key decisions:
 - **Bearer JWT** (7 days) – simple across Vercel/Render domains; moving to an httpOnly cookie is the top follow-up (see security report).
 
 ## 4. AI-native workflow
-- **CLAUDE.md** grew from 41 lines (Session 2) to the current version with test, UI and 6 security rules. Each rule came from a real mistake (unused code left behind, test-changing risk, SQLite UTC dates, tokens-only UI, …).
+- **CLAUDE.md** grew from 43 lines (Session 2) to 60 lines with test, UI and 6 security rules. Each rule came from a real mistake (unused code left behind, test-changing risk, SQLite UTC dates, tokens-only UI, …).
 - **Plan → small commits → read the diff.** Every story has its own branch and is merged with a merge commit; US-04 and US-05 were built **test-first** (the red-test commit comes before the implementation in `git log`).
 - **Automations** ([automations.md](automations.md)): `/test-and-fix` (fix source, never tests, max 3 rounds), `code-reviewer` subagent with no edit tools, Playwright MCP.
 - **What worked:** test-first stopped the agent from shaping tests to its code; the reviewer subagent found a real race condition before merge.
