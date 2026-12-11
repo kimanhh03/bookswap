@@ -5,7 +5,7 @@ services:
     runtime: node
     plan: free
     region: singapore
-    buildCommand: npm ci && npm run build -w server
+    buildCommand: npm ci --include=dev && npm run build -w server   # NODE_ENV=production would skip devDependencies (typescript)
     startCommand: npm run start -w server   # runs migrations on boot, then listens on $PORT
     healthCheckPath: /health
     autoDeploy: true                         # merging to main deploys
